@@ -1,0 +1,71 @@
+# Cardano Wallet Login
+
+Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
+(CIP-30 `signData`), and your server verifies the signature itself with
+[`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
+no chain access, no third-party API, no password.
+
+Status: **in development**. The server side works; the login button and the
+profile screen follow.
+
+## How it works
+
+1. The browser asks for a challenge: `POST /wp-json/cardano-wallet-login/v1/challenge`
+   with `action` = `login` or `link`. The answer is a JSON payload in the
+   CIP-93 style (`uri`, `action`, `actionText`, `domain`, `network`,
+   `timestamp`, `nonce`) and its hex form for the wallet.
+2. The wallet signs the payload with its **reward (stake) address**.
+3. The browser sends `signature` and `key` to `/login` (or `/link`).
+4. The server verifies the signature, checks that the key belongs to the
+   address, checks endpoint, site, network and time window, redeems the nonce
+   once, and logs in the user who linked this stake address.
+
+The identity is the stake address: it stays the same across all payment
+addresses of a wallet account.
+
+## Security
+
+- Every challenge is single use, valid for 5 minutes, and bound to the browser
+  that requested it (pre-session cookie, only its hash is stored).
+- Only signatures made with the reward address are accepted, so the stake key
+  is proven, not derived.
+- The address sent by a client is never trusted; it comes from the verified
+  signature.
+- Plugins that lock accounts still apply (`wp_authenticate_user`).
+- Clients only see "The wallet login failed."; the reason goes to the action
+  `cardano_wallet_login_failed`.
+
+## Privacy
+
+A stake address is public on the blockchain. Linking it to an account links the
+account to the wallet's holdings and history. Mention this in your privacy
+policy. The plugin sends no data to third parties.
+
+## Settings
+
+| Network option | Default | Meaning |
+| --- | --- | --- |
+| `cardano_wallet_login_network` | `1` | `1` mainnet, `0` testnet (preprod, preview) |
+
+## Hooks
+
+| Hook | Type | Arguments |
+| --- | --- | --- |
+| `cardano_wallet_login_allowed_user` | filter | `bool $allowed, WP_User $user, string $stake_address` |
+| `cardano_wallet_login_linked` | action | `int $user_id, string $stake_address` |
+| `cardano_wallet_login_failed` | action | `string $reason, string $detail` |
+
+## Development
+
+```bash
+composer install
+composer qa          # phpcs + phpstan + phpunit
+npx wp-env start
+```
+
+Specification: [`docs/specs/wallet-login.md`](https://github.com/lloc/cardano-signature-verifier/blob/main/docs/specs/wallet-login.md)
+in the verifier repository.
+
+## License
+
+GPL-2.0-or-later.

@@ -1,0 +1,15 @@
+.distignore
+.gitignore
+.wp-env.json
+/.git
+/.github
+/.idea
+/.phpunit.cache
+/tests
+README.md
+CLAUDE.md
+composer.lock
+phpcs.xml.dist
+phpstan.neon.dist
+phpunit.xml.dist
+cardano-wallet-login.zip

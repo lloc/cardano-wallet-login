@@ -1,0 +1,250 @@
+<?php
+/**
+ * Tests for WalletAuthenticator.
+ *
+ * @package CardanoWalletLogin
+ */
+
+declare(strict_types=1);
+
+namespace lloc\CardanoWalletLogin\Tests\Unit\Login;
+
+use Brain\Monkey\Actions;
+use Brain\Monkey\Filters;
+use Brain\Monkey\Functions;
+use lloc\CardanoSignatureVerifier\Infrastructure\NativeVerifier;
+use lloc\CardanoWalletLogin\Challenge\Challenges;
+use lloc\CardanoWalletLogin\Login\Failure;
+use lloc\CardanoWalletLogin\Login\LoginFailed;
+use lloc\CardanoWalletLogin\Login\PayloadValidator;
+use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
+use lloc\CardanoWalletLogin\Tests\Support\WalletSigner;
+use lloc\CardanoWalletLogin\Tests\TestCase;
+use lloc\CardanoWalletLogin\User\StakeAddresses;
+use WP_User;
+
+/**
+ * The login and link flow with real signatures and the native verifier.
+ */
+final class WalletAuthenticatorTest extends TestCase {
+
+	private const LOGIN_URI = 'https://example.com/wp-json/cardano-wallet-login/v1/login';
+	private const LINK_URI  = 'https://example.com/wp-json/cardano-wallet-login/v1/link';
+	private const BROWSER   = 'browser-one';
+
+	/**
+	 * Challenge store.
+	 *
+	 * @var Challenges
+	 */
+	private Challenges $challenges;
+
+	/**
+	 * Stake addresses, mocked.
+	 *
+	 * @var StakeAddresses&\Mockery\MockInterface
+	 */
+	private $addresses;
+
+	/**
+	 * Unit under test.
+	 *
+	 * @var WalletAuthenticator
+	 */
+	private WalletAuthenticator $authenticator;
+
+	/**
+	 * The test wallet.
+	 *
+	 * @var WalletSigner
+	 */
+	private WalletSigner $wallet;
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$this->challenges    = new Challenges( 0 );
+		$this->addresses     = \Mockery::mock( StakeAddresses::class );
+		$this->wallet        = new WalletSigner( 'a' );
+		$this->authenticator = new WalletAuthenticator(
+			new NativeVerifier( 0 ),
+			new PayloadValidator( 'example.com', 0 ),
+			$this->challenges,
+			$this->addresses
+		);
+	}
+
+	/**
+	 * A user stand-in.
+	 *
+	 * @param int $id User ID.
+	 *
+	 * @return WP_User
+	 */
+	private static function user( int $id ): WP_User {
+		$user             = new WP_User();
+		$user->ID         = $id;
+		$user->user_login = 'user' . $id;
+
+		return $user;
+	}
+
+	/**
+	 * Issues a challenge and signs it with the wallet's reward address.
+	 *
+	 * @param string   $action  Challenge action.
+	 * @param string   $uri     Endpoint URI.
+	 * @param int|null $user_id Bound user.
+	 *
+	 * @return array{signature: string, key: string}
+	 */
+	private function signed_challenge( string $action, string $uri, ?int $user_id = null ): array {
+		$challenge = $this->challenges->issue( $action, $uri, self::BROWSER, $user_id );
+
+		return $this->wallet->sign( $this->wallet->reward_address(), $challenge->payload );
+	}
+
+	/**
+	 * Asserts that a call fails with a reason.
+	 *
+	 * @param Failure  $expected Expected reason.
+	 * @param callable $call     The call.
+	 */
+	private function assert_fails( Failure $expected, callable $call ): void {
+		try {
+			$call();
+			$this->fail( 'Expected LoginFailed.' );
+		} catch ( LoginFailed $failed ) {
+			$this->assertSame( $expected, $failed->failure, $failed->detail );
+		}
+	}
+
+	public function test_login_returns_the_linked_user(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$user   = self::user( 3 );
+		$this->addresses->shouldReceive( 'find_user' )
+			->once()
+			->with( $this->wallet->reward_address()->to_bech32() )
+			->andReturn( 3 );
+		Functions\expect( 'get_user_by' )->once()->with( 'id', 3 )->andReturn( $user );
+
+		$result = $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER );
+
+		$this->assertSame( $user, $result );
+	}
+
+	public function test_login_cannot_be_replayed(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
+		Functions\when( 'get_user_by' )->justReturn( self::user( 3 ) );
+
+		$this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER );
+
+		$this->assert_fails(
+			Failure::CHALLENGE_INVALID,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_from_another_browser_fails(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+
+		$this->assert_fails(
+			Failure::CHALLENGE_INVALID,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, 'browser-two' )
+		);
+	}
+
+	public function test_login_requires_the_stake_key(): void {
+		$challenge = $this->challenges->issue( 'login', self::LOGIN_URI, self::BROWSER );
+		$signed    = $this->wallet->sign( $this->wallet->enterprise_address(), $challenge->payload );
+
+		$this->assert_fails(
+			Failure::STAKE_KEY_REQUIRED,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_rejects_a_broken_signature(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+
+		$this->assert_fails(
+			Failure::SIGNATURE_INVALID,
+			fn () => $this->authenticator->login( 'ab' . $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_rejects_a_challenge_for_another_endpoint(): void {
+		$signed = $this->signed_challenge( 'login', self::LINK_URI );
+
+		$this->assert_fails(
+			Failure::PAYLOAD_INVALID,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_rejects_an_unknown_wallet(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( null );
+
+		$this->assert_fails(
+			Failure::UNKNOWN_WALLET,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_respects_blocking_plugins(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
+		Functions\when( 'get_user_by' )->justReturn( self::user( 3 ) );
+		Filters\expectApplied( 'wp_authenticate_user' )->once()->andReturn( null );
+
+		$this->assert_fails(
+			Failure::NOT_ALLOWED,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_respects_the_allowed_user_filter(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
+		Functions\when( 'get_user_by' )->justReturn( self::user( 3 ) );
+		Filters\expectApplied( 'cardano_wallet_login_allowed_user' )->once()->andReturn( false );
+
+		$this->assert_fails(
+			Failure::NOT_ALLOWED,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_link_stores_the_stake_address(): void {
+		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
+		$stake  = $this->wallet->reward_address()->to_bech32();
+		$this->addresses->shouldReceive( 'link' )->once()->with( 9, $stake )->andReturn( true );
+		Actions\expectDone( 'cardano_wallet_login_linked' )->once()->with( 9, $stake );
+
+		$this->assertSame( $stake, $this->authenticator->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER ) );
+	}
+
+	public function test_link_with_a_challenge_of_another_user_fails(): void {
+		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
+
+		$this->assert_fails(
+			Failure::CHALLENGE_INVALID,
+			fn () => $this->authenticator->link( 10, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER )
+		);
+	}
+
+	public function test_link_refuses_a_wallet_of_another_user(): void {
+		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
+		$this->addresses->shouldReceive( 'link' )->andReturn( false );
+
+		$this->assert_fails(
+			Failure::ALREADY_LINKED,
+			fn () => $this->authenticator->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER )
+		);
+	}
+}

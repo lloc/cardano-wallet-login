@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<ruleset name="CardanoWalletLogin">
+	<description>Coding standard for the Cardano Wallet Login plugin.</description>
+
+	<file>src</file>
+	<file>tests</file>
+	<file>cardano-wallet-login.php</file>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+
+	<config name="testVersion" value="8.3-"/>
+	<config name="minimum_wp_version" value="6.7"/>
+
+	<rule ref="WordPress-Extra"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="cardano-wallet-login"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Exception messages are not output: the code that displays them escapes. -->
+	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Tests build fixtures with plain PHP functions. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+
+	<!-- PSR-4 class files are named ClassName.php, not class-name.php. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>src/*</exclude-pattern>
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+</ruleset>

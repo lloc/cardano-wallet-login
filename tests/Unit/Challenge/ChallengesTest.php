@@ -1,0 +1,95 @@
+<?php
+/**
+ * Tests for Challenges.
+ *
+ * @package CardanoWalletLogin
+ */
+
+declare(strict_types=1);
+
+namespace lloc\CardanoWalletLogin\Tests\Unit\Challenge;
+
+use lloc\CardanoWalletLogin\Challenge\Challenges;
+use lloc\CardanoWalletLogin\Tests\TestCase;
+
+/**
+ * Issuing and redeeming challenges.
+ */
+final class ChallengesTest extends TestCase {
+
+	private const URI     = 'https://example.com/wp-json/cardano-wallet-login/v1/login';
+	private const BROWSER = 'browser-one';
+
+	public function test_issue_builds_the_payload(): void {
+		$challenge = ( new Challenges( 0 ) )->issue( 'login', self::URI, self::BROWSER );
+		$payload   = json_decode( $challenge->payload, true );
+
+		$this->assertIsArray( $payload );
+		$this->assertSame( self::URI, $payload['uri'] );
+		$this->assertSame( 'login', $payload['action'] );
+		$this->assertSame( 'Log in to example.com', $payload['actionText'] );
+		$this->assertSame( 'example.com', $payload['domain'] );
+		$this->assertSame( 0, $payload['network'] );
+		$this->assertEqualsWithDelta( time(), $payload['timestamp'], 2 );
+		$this->assertSame( $challenge->nonce, $payload['nonce'] );
+		$this->assertMatchesRegularExpression( '/^[A-Za-z0-9_-]{22}$/', $challenge->nonce );
+		$this->assertSame( bin2hex( $challenge->payload ), $challenge->payload_hex() );
+	}
+
+	public function test_issue_stores_only_a_hash_of_the_browser_id(): void {
+		$challenge = ( new Challenges( 1 ) )->issue( 'login', self::URI, self::BROWSER );
+		$stored    = $this->transients[ 'cardano_wallet_login_challenge_' . $challenge->nonce ];
+
+		$this->assertSame( hash( 'sha256', self::BROWSER ), $stored['browser'] );
+		$this->assertNull( $stored['user_id'] );
+	}
+
+	public function test_redeem_works_once(): void {
+		$challenges = new Challenges( 0 );
+		$challenge  = $challenges->issue( 'login', self::URI, self::BROWSER );
+
+		$this->assertTrue( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
+		$this->assertFalse( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
+	}
+
+	public function test_redeem_fails_after_the_transient_expired(): void {
+		$challenges       = new Challenges( 0 );
+		$challenge        = $challenges->issue( 'login', self::URI, self::BROWSER );
+		$this->transients = array();
+
+		$this->assertFalse( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
+	}
+
+	/**
+	 * @dataProvider mismatch_provider
+	 *
+	 * @param string   $action     Action at redemption.
+	 * @param string   $browser    Browser at redemption.
+	 * @param int|null $user_id    User at redemption.
+	 */
+	public function test_redeem_rejects_mismatches( string $action, string $browser, ?int $user_id ): void {
+		$challenges = new Challenges( 0 );
+		$challenge  = $challenges->issue( 'link', self::URI, self::BROWSER, 7 );
+
+		$this->assertFalse( $challenges->redeem( $challenge->nonce, $action, $browser, $user_id ) );
+	}
+
+	/**
+	 * @return array<string, array{string, string, int|null}>
+	 */
+	public static function mismatch_provider(): array {
+		return array(
+			'other action'  => array( 'login', self::BROWSER, 7 ),
+			'other browser' => array( 'link', 'browser-two', 7 ),
+			'other user'    => array( 'link', self::BROWSER, 8 ),
+			'no user'       => array( 'link', self::BROWSER, null ),
+		);
+	}
+
+	public function test_redeem_accepts_the_bound_user(): void {
+		$challenges = new Challenges( 0 );
+		$challenge  = $challenges->issue( 'link', self::URI, self::BROWSER, 7 );
+
+		$this->assertTrue( $challenges->redeem( $challenge->nonce, 'link', self::BROWSER, 7 ) );
+	}
+}

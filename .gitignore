@@ -1,0 +1,5 @@
+.DS_Store
+.idea/
+/.phpunit.cache/
+/vendor/
+cardano-wallet-login.zip
