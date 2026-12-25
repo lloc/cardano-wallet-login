@@ -12,13 +12,15 @@ namespace lloc\CardanoWalletLogin\Rest;
 use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Login\LoginFailed;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
+use lloc\CardanoWalletLogin\User\StakeAddresses;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use WP_User;
 
 /**
- * POST /challenge, /login and /link under cardano-wallet-login/v1.
+ * POST /challenge, /login and /link, DELETE /link under cardano-wallet-login/v1.
  */
 class Routes {
 
@@ -33,11 +35,13 @@ class Routes {
 	 * @param Challenges          $challenges    Issues challenges.
 	 * @param WalletAuthenticator $authenticator Login and link flow.
 	 * @param BrowserCookie       $cookie        Pre-session cookie.
+	 * @param StakeAddresses      $addresses     Linked stake addresses.
 	 */
 	public function __construct(
 		private Challenges $challenges,
 		private WalletAuthenticator $authenticator,
-		private BrowserCookie $cookie
+		private BrowserCookie $cookie,
+		private StakeAddresses $addresses
 	) {
 	}
 
@@ -64,18 +68,65 @@ class Routes {
 			)
 		);
 
-		foreach ( array( 'login', 'link' ) as $action ) {
-			register_rest_route(
-				self::NAMESPACE,
-				'/' . $action,
+		register_rest_route(
+			self::NAMESPACE,
+			'/login',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'login' ),
+				'permission_callback' => '__return_true',
+				'args'                => self::signature_args() + array(
+					'redirect_to' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/link',
+			array(
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, $action ),
-					'permission_callback' => 'link' === $action ? 'is_user_logged_in' : '__return_true',
+					'callback'            => array( $this, 'link' ),
+					'permission_callback' => 'is_user_logged_in',
 					'args'                => self::signature_args(),
-				)
-			);
-		}
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'unlink' ),
+					'permission_callback' => array( $this, 'can_unlink' ),
+					'args'                => array(
+						'user_id'       => array(
+							'type'     => 'integer',
+							'minimum'  => 1,
+							'required' => true,
+						),
+						'stake_address' => array(
+							'type'      => 'string',
+							'required'  => true,
+							'maxLength' => 128,
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Unlinking needs the right to edit that user. With cookie auth, REST
+	 * checks the wp_rest nonce first, so a request without it has no user.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request Request.
+	 *
+	 * @return bool
+	 */
+	public function can_unlink( WP_REST_Request $request ): bool {
+		$user_id = (int) $request->get_param( 'user_id' );
+
+		return $user_id > 0 && current_user_can( 'edit_user', $user_id );
 	}
 
 	/**
@@ -139,7 +190,7 @@ class Routes {
 		wp_set_auth_cookie( $user->ID, false, is_ssl() );
 		do_action( 'wp_login', $user->user_login, $user );
 
-		return new WP_REST_Response( array( 'redirect' => admin_url() ) );
+		return new WP_REST_Response( array( 'redirect' => self::redirect( (string) $request->get_param( 'redirect_to' ), $user ) ) );
 	}
 
 	/**
@@ -169,6 +220,42 @@ class Routes {
 		}
 
 		return new WP_REST_Response( array( 'stakeAddress' => $stake_address ) );
+	}
+
+	/**
+	 * Removes a stake address from a user.
+	 *
+	 * @param WP_REST_Request<array<string, mixed>> $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function unlink( WP_REST_Request $request ): WP_REST_Response {
+		$user_id       = (int) $request->get_param( 'user_id' );
+		$stake_address = (string) $request->get_param( 'stake_address' );
+		$unlinked      = $this->addresses->unlink( $user_id, $stake_address );
+
+		if ( $unlinked ) {
+			do_action( 'cardano_wallet_login_unlinked', $user_id, $stake_address );
+		}
+
+		return new WP_REST_Response( array( 'unlinked' => $unlinked ) );
+	}
+
+	/**
+	 * Where to go after the login: the requested page if it is safe, as on
+	 * wp-login.php, including the login_redirect filter.
+	 *
+	 * @param string   $requested Requested redirect, may be empty.
+	 * @param WP_User $user      The user who logged in.
+	 *
+	 * @return string
+	 */
+	public static function redirect( string $requested, WP_User $user ): string {
+		$fallback = admin_url();
+		$target   = '' === $requested ? $fallback : wp_validate_redirect( $requested, $fallback );
+		$filtered = apply_filters( 'login_redirect', $target, $requested, $user );
+
+		return wp_validate_redirect( is_string( $filtered ) ? $filtered : $fallback, $fallback );
 	}
 
 	/**

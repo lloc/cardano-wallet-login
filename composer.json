@@ -57,6 +57,7 @@
         "phpcs:fix": "phpcbf",
         "phpstan": "phpstan analyse --memory-limit=1G",
         "phpunit": "phpunit",
+        "test:js": "node --test tests/js/*.test.cjs",
         "qa": [
             "@phpcs",
             "@phpstan",

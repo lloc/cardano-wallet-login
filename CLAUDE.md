@@ -14,6 +14,7 @@ wallet. The server verifies the signature with
 ```bash
 composer install
 composer qa                 # phpcs + phpstan + phpunit
+composer test:js            # node --test for assets/js
 npx wp-env start
 ```
 
@@ -28,6 +29,8 @@ npx wp-env start
   from the verified signature.
 - Clients get one generic error; reasons go to `cardano_wallet_login_failed`.
 - Strings in the `cardano-wallet-login` text domain.
+- Front end: plain script in `assets/js`, no build step, no npm packages.
+  Keep it testable in Node (`module.exports` branch) and test it in `tests/js`.
 
 ## Context
 

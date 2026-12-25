@@ -39,3 +39,18 @@ jobs:
 
       - name: PHPUnit
         run: composer phpunit
+
+  js:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: node --test tests/js/*.test.cjs

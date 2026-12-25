@@ -16,6 +16,9 @@ use lloc\CardanoWalletLogin\Login\PayloadValidator;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
 use lloc\CardanoWalletLogin\Rest\BrowserCookie;
 use lloc\CardanoWalletLogin\Rest\Routes;
+use lloc\CardanoWalletLogin\Ui\Assets;
+use lloc\CardanoWalletLogin\Ui\LoginForm;
+use lloc\CardanoWalletLogin\Ui\ProfileSection;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 
 /**
@@ -25,31 +28,47 @@ class Plugin {
 
 	public const OPTION_NETWORK = 'cardano_wallet_login_network';
 
+	public const VERSION = '0.1.0';
+
 	/**
 	 * Constructor.
 	 *
-	 * @param Routes $routes REST routes.
+	 * @param Routes         $routes  REST routes.
+	 * @param LoginForm      $login   Buttons on wp-login.php.
+	 * @param ProfileSection $profile Wallets on the profile screen.
 	 */
-	public function __construct( private Routes $routes ) {
+	public function __construct(
+		private Routes $routes,
+		private LoginForm $login,
+		private ProfileSection $profile
+	) {
 	}
 
 	/**
 	 * Builds the plugin with its dependencies.
 	 *
+	 * @param string $plugin_file Main plugin file.
+	 *
 	 * @return self
 	 */
-	public static function create(): self {
+	public static function create( string $plugin_file ): self {
 		$network    = self::network();
 		$challenges = new Challenges( $network );
+		$addresses  = new StakeAddresses();
+		$assets     = new Assets( $plugin_file, self::VERSION, $network );
 
 		$authenticator = new WalletAuthenticator(
 			new NativeVerifier( $network ),
 			new PayloadValidator( Challenges::domain(), $network ),
 			$challenges,
-			new StakeAddresses()
+			$addresses
 		);
 
-		return new self( new Routes( $challenges, $authenticator, new BrowserCookie() ) );
+		return new self(
+			new Routes( $challenges, $authenticator, new BrowserCookie(), $addresses ),
+			new LoginForm( $assets ),
+			new ProfileSection( $assets, $addresses )
+		);
 	}
 
 	/**
@@ -59,6 +78,8 @@ class Plugin {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this->routes, 'register' ) );
+		$this->login->register();
+		$this->profile->register();
 	}
 
 	/**

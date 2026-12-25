@@ -25,4 +25,4 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-add_action( 'plugins_loaded', static fn () => Plugin::create()->register() );
+add_action( 'plugins_loaded', static fn () => Plugin::create( __FILE__ )->register() );
