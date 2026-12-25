@@ -50,6 +50,10 @@ class StakeAddresses {
 	 * @return list<string>
 	 */
 	public function of_user( int $user_id ): array {
+		if ( $user_id < 1 ) {
+			return array();
+		}
+
 		$values = get_user_meta( $user_id, self::META_KEY, false );
 
 		return is_array( $values ) ? array_values( array_filter( $values, 'is_string' ) ) : array();
@@ -61,9 +65,13 @@ class StakeAddresses {
 	 * @param int    $user_id       User ID.
 	 * @param string $stake_address Bech32 stake address.
 	 *
-	 * @return bool False if another user has it already.
+	 * @return bool False if another user has it already, or without a valid user.
 	 */
 	public function link( int $user_id, string $stake_address ): bool {
+		if ( $user_id < 1 ) {
+			return false;
+		}
+
 		$owner = $this->find_user( $stake_address );
 
 		if ( null !== $owner ) {
@@ -79,9 +87,13 @@ class StakeAddresses {
 	 * @param int    $user_id       User ID.
 	 * @param string $stake_address Bech32 stake address.
 	 *
-	 * @return bool
+	 * @return bool False without a valid user.
 	 */
 	public function unlink( int $user_id, string $stake_address ): bool {
+		if ( $user_id < 1 ) {
+			return false;
+		}
+
 		return delete_user_meta( $user_id, self::META_KEY, $stake_address );
 	}
 }

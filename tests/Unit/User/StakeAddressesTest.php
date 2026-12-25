@@ -75,4 +75,16 @@ final class StakeAddressesTest extends TestCase {
 
 		$this->assertTrue( ( new StakeAddresses() )->unlink( 5, self::STAKE ) );
 	}
+
+	public function test_nothing_happens_without_a_valid_user(): void {
+		Functions\expect( 'get_users' )->never();
+		Functions\expect( 'add_user_meta' )->never();
+		Functions\expect( 'get_user_meta' )->never();
+		Functions\expect( 'delete_user_meta' )->never();
+		$addresses = new StakeAddresses();
+
+		$this->assertFalse( $addresses->link( 0, self::STAKE ) );
+		$this->assertSame( array(), $addresses->of_user( 0 ) );
+		$this->assertFalse( $addresses->unlink( 0, self::STAKE ) );
+	}
 }
