@@ -1,0 +1,113 @@
+<?php
+/**
+ * Tests for ProfileSection.
+ *
+ * @package CardanoWalletLogin
+ */
+
+declare(strict_types=1);
+
+namespace lloc\CardanoWalletLogin\Tests\Unit\Ui;
+
+use Brain\Monkey\Functions;
+use lloc\CardanoWalletLogin\Tests\TestCase;
+use lloc\CardanoWalletLogin\Ui\Assets;
+use lloc\CardanoWalletLogin\Ui\ProfileSection;
+use lloc\CardanoWalletLogin\User\StakeAddresses;
+use Mockery;
+use WP_User;
+
+/**
+ * Wallets on the profile screen.
+ */
+final class ProfileSectionTest extends TestCase {
+
+	private const STAKE = 'stake_test1uq0000000000000000000000000000000000000000000000000';
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		Functions\when( 'esc_html__' )->returnArg();
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+	}
+
+	/**
+	 * A user with an ID.
+	 *
+	 * @param int $id User ID.
+	 *
+	 * @return WP_User
+	 */
+	private static function user( int $id ): WP_User {
+		$user     = new WP_User();
+		$user->ID = $id;
+
+		return $user;
+	}
+
+	/**
+	 * Renders the section and returns the output.
+	 *
+	 * @param int          $viewer    Current user.
+	 * @param int          $edited    User being edited.
+	 * @param list<string> $addresses Linked addresses.
+	 *
+	 * @return string
+	 */
+	private function render( int $viewer, int $edited, array $addresses ): string {
+		Functions\when( 'get_current_user_id' )->justReturn( $viewer );
+
+		$store = Mockery::mock( StakeAddresses::class );
+		$store->allows( 'of_user' )->with( $edited )->andReturn( $addresses );
+
+		ob_start();
+		( new ProfileSection( Mockery::mock( Assets::class ), $store ) )->render( self::user( $edited ) );
+
+		return (string) ob_get_clean();
+	}
+
+	public function test_own_profile_lists_addresses_and_offers_to_connect(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$html = $this->render( 3, 3, array( self::STAKE ) );
+
+		$this->assertStringContainsString( '<code>' . self::STAKE . '</code>', $html );
+		$this->assertStringContainsString( 'data-cardano-unlink="' . self::STAKE . '" data-user="3"', $html );
+		$this->assertStringContainsString( 'data-action="link"', $html );
+		$this->assertStringNotContainsString( 'No wallet linked yet.', $html );
+	}
+
+	public function test_admin_can_remove_but_not_connect_for_another_user(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$html = $this->render( 1, 3, array( self::STAKE ) );
+
+		$this->assertStringContainsString( 'data-user="3"', $html );
+		$this->assertStringNotContainsString( 'data-action="link"', $html );
+	}
+
+	public function test_empty_list_says_so(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$this->assertStringContainsString( 'No wallet linked yet.', $this->render( 3, 3, array() ) );
+	}
+
+	public function test_nothing_without_edit_user(): void {
+		Functions\when( 'current_user_can' )->justReturn( false );
+
+		$this->assertSame( '', $this->render( 2, 3, array( self::STAKE ) ) );
+	}
+
+	public function test_enqueue_only_on_profile_screens(): void {
+		$assets = Mockery::mock( Assets::class );
+		$assets->expects( 'enqueue' )->twice();
+		$section = new ProfileSection( $assets, Mockery::mock( StakeAddresses::class ) );
+
+		$section->enqueue( 'profile.php' );
+		$section->enqueue( 'user-edit.php' );
+		$section->enqueue( 'index.php' );
+	}
+}

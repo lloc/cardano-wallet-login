@@ -5,8 +5,8 @@ Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
 [`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
 no chain access, no third-party API, no password.
 
-Status: **in development**. The server side works; the login button and the
-profile screen follow.
+Status: **in development**. Server side, login buttons and the profile screen
+work. A block, a shortcode, rate limiting and the privacy tools follow.
 
 ## How it works
 
@@ -22,6 +22,19 @@ profile screen follow.
 
 The identity is the stake address: it stays the same across all payment
 addresses of a wallet account.
+
+## Screens
+
+- **Login** (`wp-login.php`): one button per CIP-30 wallet found in the browser,
+  below the password form. Without a wallet, nothing is shown. A `redirect_to`
+  is honoured if it stays on the site (`login_redirect` filter included).
+- **Profile**: the linked stake addresses with a remove button, and on your own
+  profile one "Connect" button per wallet. Administrators can remove a wallet
+  from another user (`edit_user`), but only the owner can link one, because
+  linking needs the owner's signature.
+
+The script is plain JavaScript without a build step (`assets/js/wallet-login.js`)
+and uses `wp.apiFetch` and `wp.i18n`.
 
 ## Security
 
@@ -53,6 +66,7 @@ policy. The plugin sends no data to third parties.
 | --- | --- | --- |
 | `cardano_wallet_login_allowed_user` | filter | `bool $allowed, WP_User $user, string $stake_address` |
 | `cardano_wallet_login_linked` | action | `int $user_id, string $stake_address` |
+| `cardano_wallet_login_unlinked` | action | `int $user_id, string $stake_address` |
 | `cardano_wallet_login_failed` | action | `string $reason, string $detail` |
 
 ## Development
@@ -60,6 +74,7 @@ policy. The plugin sends no data to third parties.
 ```bash
 composer install
 composer qa          # phpcs + phpstan + phpunit
+composer test:js     # node --test, no npm packages needed
 npx wp-env start
 ```
 

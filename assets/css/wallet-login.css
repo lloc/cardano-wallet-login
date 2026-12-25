@@ -1,0 +1,39 @@
+/* Cardano Wallet Login */
+
+.cardano-wallet-login__separator {
+	margin: 16px 0 8px;
+	text-align: center;
+	color: #646970;
+}
+
+.cardano-wallet-login__wallets {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.login .cardano-wallet-login {
+	clear: both;
+	margin-bottom: 16px;
+}
+
+.cardano-wallet-login__wallets .cardano-wallet-login__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.profile-php .cardano-wallet-login__wallets,
+.user-edit-php .cardano-wallet-login__wallets {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.cardano-wallet-login__status:empty {
+	display: none;
+}
+
+.cardano-wallet-login__addresses code {
+	word-break: break-all;
+}
