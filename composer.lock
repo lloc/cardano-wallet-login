@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c28b77426829f5955074b7a14479f96c",
+    "content-hash": "3197ecaa4d6f441505e6166ffaba6c87",
     "packages": [
         {
             "name": "lloc/cardano-address",
