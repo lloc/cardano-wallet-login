@@ -34,6 +34,10 @@
 	display: none;
 }
 
+.cardano-wallet-login__addresses:not(:empty) + .cardano-wallet-login__empty {
+	display: none;
+}
+
 .cardano-wallet-login__addresses code {
 	word-break: break-all;
 }

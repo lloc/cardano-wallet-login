@@ -44,6 +44,24 @@ final class ChallengesTest extends TestCase {
 		$this->assertNull( $stored['user_id'] );
 	}
 
+	public function test_throttled_counts_per_client(): void {
+		$challenges = new Challenges( 0 );
+
+		for ( $i = 0; $i < Challenges::RATE_LIMIT; $i++ ) {
+			$this->assertFalse( $challenges->throttled( '192.0.2.1' ) );
+		}
+
+		$this->assertTrue( $challenges->throttled( '192.0.2.1' ) );
+		$this->assertFalse( $challenges->throttled( '192.0.2.2' ) );
+	}
+
+	public function test_throttled_can_be_switched_off(): void {
+		\Brain\Monkey\Filters\expectApplied( 'cardano_wallet_login_rate_limit' )->andReturn( 0 );
+
+		$this->assertFalse( ( new Challenges( 0 ) )->throttled( '192.0.2.1' ) );
+		$this->assertSame( array(), $this->transients );
+	}
+
 	public function test_redeem_works_once(): void {
 		$challenges = new Challenges( 0 );
 		$challenge  = $challenges->issue( 'login', self::URI, self::BROWSER );

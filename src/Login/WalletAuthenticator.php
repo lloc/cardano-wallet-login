@@ -58,6 +58,11 @@ class WalletAuthenticator {
 			throw new LoginFailed( Failure::UNKNOWN_WALLET );
 		}
 
+		// Core checks spam users in the authenticate filter, which this flow skips.
+		if ( is_multisite() && is_user_spammy( $user ) ) {
+			throw new LoginFailed( Failure::NOT_ALLOWED, 'spam' );
+		}
+
 		// Let plugins that lock or block accounts have their say.
 		$checked = apply_filters( 'wp_authenticate_user', $user, '' );
 		$allowed = apply_filters( 'cardano_wallet_login_allowed_user', $checked instanceof WP_User, $user, $stake_address );

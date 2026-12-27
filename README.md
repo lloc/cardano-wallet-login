@@ -6,7 +6,7 @@ Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
 no chain access, no third-party API, no password.
 
 Status: **in development**. Server side, login buttons and the profile screen
-work. A block, a shortcode, rate limiting and the privacy tools follow.
+work. A block, a shortcode and the privacy tools follow.
 
 ## How it works
 
@@ -44,7 +44,11 @@ and uses `wp.apiFetch` and `wp.i18n`.
   is proven, not derived.
 - The address sent by a client is never trusted; it comes from the verified
   signature.
-- Plugins that lock accounts still apply (`wp_authenticate_user`).
+- Plugins that lock accounts still apply (`wp_authenticate_user`), and so
+  does the spam flag on a multisite network.
+- `/challenge` answers 10 requests per minute per IP address, then `429`.
+  Behind a proxy all visitors may share one IP: raise the limit with
+  `cardano_wallet_login_rate_limit` (`0` turns it off).
 - Clients only see "The wallet login failed."; the reason goes to the action
   `cardano_wallet_login_failed`.
 
@@ -64,6 +68,7 @@ policy. The plugin sends no data to third parties.
 
 | Hook | Type | Arguments |
 | --- | --- | --- |
+| `cardano_wallet_login_rate_limit` | filter | `int $limit, string $ip` |
 | `cardano_wallet_login_allowed_user` | filter | `bool $allowed, WP_User $user, string $stake_address` |
 | `cardano_wallet_login_linked` | action | `int $user_id, string $stake_address` |
 | `cardano_wallet_login_unlinked` | action | `int $user_id, string $stake_address` |
