@@ -18,7 +18,7 @@
     "require": {
         "php": ">=8.3",
         "ext-sodium": "*",
-        "lloc/cardano-signature-verifier": "dev-main"
+        "lloc/cardano-signature-verifier": "^0.1"
     },
     "require-dev": {
         "brain/monkey": "^2.6",
@@ -50,7 +50,7 @@
         },
         "sort-packages": true
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts": {
         "phpcs": "phpcs",

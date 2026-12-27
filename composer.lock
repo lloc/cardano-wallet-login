@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "de939b5de6c060c27bf1ff502e123a07",
+    "content-hash": "796010bf46684357c6da0c1c40bb19bb",
     "packages": [
         {
             "name": "lloc/cardano-signature-verifier",
-            "version": "dev-main",
+            "version": "v0.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lloc/cardano-signature-verifier.git",
-                "reference": "3b2732f7ad56b5228fd742794b732aa123a53bdc"
+                "reference": "1b1680747278971ef451e1f5f4b1f7b357c5f9b7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lloc/cardano-signature-verifier/zipball/3b2732f7ad56b5228fd742794b732aa123a53bdc",
-                "reference": "3b2732f7ad56b5228fd742794b732aa123a53bdc",
+                "url": "https://api.github.com/repos/lloc/cardano-signature-verifier/zipball/1b1680747278971ef451e1f5f4b1f7b357c5f9b7",
+                "reference": "1b1680747278971ef451e1f5f4b1f7b357c5f9b7",
                 "shasum": ""
             },
             "require": {
@@ -27,17 +27,15 @@
             "require-dev": {
                 "brain/monkey": "^2.6",
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "inpsyde/wp-stubs-versions": "dev-latest",
                 "phpcompatibility/php-compatibility": "^9.3",
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
                 "phpstan/phpstan-mockery": "^2.0",
                 "phpunit/phpunit": "^11",
                 "squizlabs/php_codesniffer": "^3.13",
-                "swissspidy/phpstan-no-private": "^1.0",
+                "szepeviktor/phpstan-wordpress": "^2.0",
                 "wp-coding-standards/wpcs": "^3.4"
             },
-            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
@@ -84,10 +82,10 @@
             ],
             "description": "Cardano Signature Verifier in PHP/WordPress for the Cardano Blockchain.",
             "support": {
-                "source": "https://github.com/lloc/cardano-signature-verifier/tree/main",
+                "source": "https://github.com/lloc/cardano-signature-verifier/tree/v0.1.0",
                 "issues": "https://github.com/lloc/cardano-signature-verifier/issues"
             },
-            "time": "2026-12-24T10:36:20+00:00"
+            "time": "2026-12-27T10:33:26+00:00"
         }
     ],
     "packages-dev": [
@@ -2837,10 +2835,8 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "dev",
-    "stability-flags": {
-        "lloc/cardano-signature-verifier": 20
-    },
+    "minimum-stability": "stable",
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
