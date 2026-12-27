@@ -34,13 +34,19 @@ class Assets {
 	}
 
 	/**
-	 * Enqueues script and style with the configuration for the page.
+	 * Enqueues script and style with the configuration for the page. The first
+	 * call decides the redirect.
 	 *
 	 * @param string $redirect_to Page to open after a login, may be empty.
 	 *
 	 * @return void
 	 */
 	public function enqueue( string $redirect_to = '' ): void {
+		// Once per page: several blocks, or a block on a page with a login form.
+		if ( wp_script_is( self::HANDLE, 'enqueued' ) ) {
+			return;
+		}
+
 		wp_enqueue_style(
 			self::HANDLE,
 			plugins_url( 'assets/css/wallet-login.css', $this->plugin_file ),

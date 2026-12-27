@@ -14,7 +14,7 @@ use lloc\CardanoWalletLogin\Hookable;
 /**
  * WordPress loads translations from wp-content/languages on its own. The files
  * in the plugin's languages folder need load_plugin_textdomain(), on init at
- * the earliest (WordPress 6.7). Script translations are set in Ui\Assets.
+ * the earliest. Script translations are set in Ui\Assets.
  */
 class Translations implements Hookable {
 

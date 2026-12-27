@@ -13,6 +13,7 @@ use lloc\CardanoSignatureVerifier\Address\Address;
 use lloc\CardanoSignatureVerifier\Infrastructure\NativeVerifier;
 use lloc\CardanoWalletLogin\Admin\SettingsPage;
 use lloc\CardanoWalletLogin\Challenge\Challenges;
+use lloc\CardanoWalletLogin\Integrations\WooCommerce;
 use lloc\CardanoWalletLogin\Login\PayloadValidator;
 use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
@@ -22,6 +23,7 @@ use lloc\CardanoWalletLogin\Rest\Routes;
 use lloc\CardanoWalletLogin\Support\Translations;
 use lloc\CardanoWalletLogin\Support\Value;
 use lloc\CardanoWalletLogin\Ui\Assets;
+use lloc\CardanoWalletLogin\Ui\LoginBlock;
 use lloc\CardanoWalletLogin\Ui\LoginForm;
 use lloc\CardanoWalletLogin\Ui\ProfileSection;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
@@ -70,6 +72,8 @@ class Plugin {
 			self::routes( $network, $addresses, $roles ),
 			new Translations( $plugin_file ),
 			new LoginForm( $assets ),
+			new LoginBlock( $assets ),
+			new WooCommerce( $assets ),
 			new ProfileSection( $assets, $addresses, $roles ),
 			new PersonalData( $addresses ),
 			new SettingsPage()
