@@ -78,8 +78,8 @@ class Assets {
 	 */
 	public function config( string $redirect_to = '' ): array {
 		return array(
-			'namespace'  => Routes::NAMESPACE,
-			'restUrl'    => rest_url( Routes::NAMESPACE ),
+			'namespace'  => Routes::REST_NAMESPACE,
+			'restUrl'    => rest_url( Routes::REST_NAMESPACE ),
 			'network'    => $this->network,
 			'redirectTo' => $redirect_to,
 		);

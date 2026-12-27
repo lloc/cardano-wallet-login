@@ -108,7 +108,7 @@ final class RoutesTest extends TestCase {
 		$wallet    = new WalletSigner( 'a' );
 		$challenge = $this->challenges->issue( 'login', Routes::uri( 'login' ), self::BROWSER );
 		$signed    = $wallet->sign( $wallet->reward_address(), $challenge->payload );
-		$request   = new WP_REST_Request( 'POST', '/' . Routes::NAMESPACE . '/login' );
+		$request   = new WP_REST_Request( 'POST', '/' . Routes::REST_NAMESPACE . '/login' );
 		$request->set_param( 'signature', $signed['signature'] );
 		$request->set_param( 'key', $signed['key'] );
 		$request->set_param( 'redirect_to', '' );
@@ -124,7 +124,7 @@ final class RoutesTest extends TestCase {
 	 * @return WP_REST_Request<array<string, mixed>>
 	 */
 	private static function challenge_request( string $action ): WP_REST_Request {
-		$request = new WP_REST_Request( 'POST', '/' . Routes::NAMESPACE . '/challenge' );
+		$request = new WP_REST_Request( 'POST', '/' . Routes::REST_NAMESPACE . '/challenge' );
 		$request->set_param( 'action', $action );
 
 		return $request;
@@ -186,7 +186,7 @@ final class RoutesTest extends TestCase {
 	 * @return WP_REST_Request<array<string, mixed>>
 	 */
 	private static function unlink_request( int $user_id ): WP_REST_Request {
-		$request = new WP_REST_Request( 'DELETE', '/' . Routes::NAMESPACE . '/link' );
+		$request = new WP_REST_Request( 'DELETE', '/' . Routes::REST_NAMESPACE . '/link' );
 		$request->set_param( 'user_id', $user_id );
 		$request->set_param( 'stake_address', self::STAKE );
 

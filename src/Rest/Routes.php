@@ -25,7 +25,7 @@ use WP_User;
  */
 class Routes {
 
-	public const NAMESPACE = 'cardano-wallet-login/v1';
+	public const REST_NAMESPACE = 'cardano-wallet-login/v1';
 
 	private const MAX_SIGNATURE_HEX = 8192;
 	private const MAX_KEY_HEX       = 512;
@@ -53,7 +53,7 @@ class Routes {
 	 */
 	public function register(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/challenge',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -70,7 +70,7 @@ class Routes {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/login',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -86,7 +86,7 @@ class Routes {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/link',
 			array(
 				array(
@@ -275,7 +275,7 @@ class Routes {
 	 * @return string
 	 */
 	public static function uri( string $action ): string {
-		return rest_url( self::NAMESPACE . '/' . $action );
+		return rest_url( self::REST_NAMESPACE . '/' . $action );
 	}
 
 	/**
