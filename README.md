@@ -39,6 +39,13 @@ addresses of a wallet account.
 - **WooCommerce**: the buttons in the login form of *My Account* and the
   checkout. After the login the customer lands on *My Account*.
 
+- **Second factor**: with the [Two Factor](https://wordpress.org/plugins/two-factor/)
+  plugin active, *Cardano wallet* appears among its methods in the profile.
+  After the password, the user signs a challenge bound to their account with
+  a linked wallet; Two Factor checks its own login nonce and rate limit first.
+  Meant for roles excluded from wallet-only login, but open to every user who
+  linked a wallet.
+
 There is no shortcode: the block covers block themes, the hooks cover login
 forms. A shortcode may follow if a page builder needs one.
 
@@ -78,7 +85,7 @@ linked addresses and the settings.
 | Network option | Default | Meaning |
 | --- | --- | --- |
 | `cardano_wallet_login_network` | `1` | `1` mainnet, `0` testnet (preprod, preview) |
-| `cardano_wallet_login_excluded_roles` | `[]` | Role slugs that may not log in or link a wallet, for example `["administrator"]`. With `administrator`, super admins are excluded too. |
+| `cardano_wallet_login_excluded_roles` | `[]` | Role slugs that may not log in with a wallet alone, for example `["administrator"]`. With `administrator`, super admins are excluded too. With the Two Factor plugin they can still link a wallet and use it as a second factor. |
 
 Both are set under *Network Admin → Settings → Cardano Wallet Login* on a
 multisite, and under *Settings → Cardano Wallet Login* on a single site. On a

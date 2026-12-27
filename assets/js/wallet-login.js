@@ -101,16 +101,16 @@
 	}
 
 	/**
-	 * Lets the wallet sign a fresh challenge with its reward address.
+	 * Lets the wallet sign a payload with its reward address. The payload is
+	 * fetched only after the network check, so a wrong wallet costs no
+	 * challenge.
 	 *
-	 * @param {object}   wallet          CIP-30 wallet from window.cardano.
-	 * @param {object}   options
-	 * @param {string}   options.action  "login" or "link".
-	 * @param {number}   options.network Network the site accepts.
-	 * @param {Function} options.request Sends a REST request: ({path, method, data}) => Promise.
+	 * @param {object}   wallet     CIP-30 wallet from window.cardano.
+	 * @param {number}   network    Network the site accepts.
+	 * @param {Function} payloadHex Returns the payload to sign, hex: () => Promise<string>.
 	 * @return {Promise<{signature: string, key: string}>} COSE_Sign1 and COSE_Key, hex.
 	 */
-	async function signChallenge( wallet, { action, network, request } ) {
+	async function signPayload( wallet, network, payloadHex ) {
 		const api = await wallet.enable();
 
 		if ( ( await api.getNetworkId() ) !== network ) {
@@ -123,10 +123,49 @@
 			throw new WalletLoginError( 'no_reward_address' );
 		}
 
-		const challenge = await request( { path: '/challenge', method: 'POST', data: { action } } );
-		const signed = await api.signData( rewardAddresses[ 0 ], challenge.payloadHex );
+		const signed = await api.signData( rewardAddresses[ 0 ], await payloadHex() );
 
 		return { signature: signed.signature, key: signed.key };
+	}
+
+	/**
+	 * Lets the wallet sign a fresh challenge from the server.
+	 *
+	 * @param {object}   wallet          CIP-30 wallet from window.cardano.
+	 * @param {object}   options
+	 * @param {string}   options.action  "login" or "link".
+	 * @param {number}   options.network Network the site accepts.
+	 * @param {Function} options.request Sends a REST request: ({path, method, data}) => Promise.
+	 * @return {Promise<{signature: string, key: string}>} COSE_Sign1 and COSE_Key, hex.
+	 */
+	function signChallenge( wallet, { action, network, request } ) {
+		return signPayload( wallet, network, async () => {
+			const challenge = await request( { path: '/challenge', method: 'POST', data: { action } } );
+
+			return challenge.payloadHex;
+		} );
+	}
+
+	/**
+	 * Second factor: signs the challenge the Two Factor form carries, puts
+	 * signature and key into its hidden fields and submits the form.
+	 *
+	 * @param {object}      wallet    CIP-30 wallet from window.cardano.
+	 * @param {number}      network   Network the site accepts.
+	 * @param {HTMLElement} container Element with data-payload-hex, inside the form.
+	 * @return {Promise<void>}
+	 */
+	async function confirmSecondFactor( wallet, network, container ) {
+		const signed = await signPayload( wallet, network, async () => container.dataset.payloadHex );
+		const form = container.closest( 'form' );
+
+		form.querySelector( '[name="cardano_wallet_login_signature"]' ).value = signed.signature;
+		form.querySelector( '[name="cardano_wallet_login_key"]' ).value = signed.key;
+
+		// The prototype's submit(), in case a field named "submit" hides the method.
+		const submit = typeof HTMLFormElement === 'function' ? HTMLFormElement.prototype.submit : form.submit;
+
+		submit.call( form );
 	}
 
 	/**
@@ -166,15 +205,21 @@
 	/**
 	 * Runs the login or link flow for one wallet.
 	 *
-	 * @param {object} wallet  Wallet from findWallets().
-	 * @param {object} context
-	 * @param {string} context.action  "login" or "link".
-	 * @param {object} context.config  Configuration from the server.
-	 * @param {Function} context.request REST request function.
-	 * @param {object} context.location Object with assign() and reload().
+	 * @param {object}      wallet            Wallet from findWallets().
+	 * @param {object}      context
+	 * @param {string}      context.action    "login", "link" or "2fa".
+	 * @param {object}      context.config    Configuration from the server.
+	 * @param {Function}    context.request   REST request function.
+	 * @param {object}      context.location  Object with assign() and reload().
+	 * @param {HTMLElement} context.container The container, for "2fa".
 	 * @return {Promise<void>}
 	 */
-	async function run( wallet, { action, config, request, location } ) {
+	async function run( wallet, { action, config, request, location, container } ) {
+		if ( '2fa' === action ) {
+			await confirmSecondFactor( wallet.wallet, config.network, container );
+			return;
+		}
+
 		const signed = await signChallenge( wallet.wallet, { action, network: config.network, request } );
 
 		if ( 'login' === action ) {
@@ -230,26 +275,47 @@
 	}
 
 	/**
+	 * Text of a wallet button.
+	 *
+	 * @param {string} action     "login", "link" or "2fa".
+	 * @param {string} walletName Wallet name, for example Lace.
+	 * @param {object} i18n       { __, sprintf }.
+	 * @return {string} Label.
+	 */
+	function buttonLabel( action, walletName, { __, sprintf } ) {
+		switch ( action ) {
+			case 'login':
+				return sprintf(
+					/* translators: %s: wallet name, for example Lace. */
+					__( 'Log in with %s', 'cardano-wallet-login' ),
+					walletName
+				);
+			case '2fa':
+				return sprintf(
+					/* translators: %s: wallet name, for example Lace. */
+					__( 'Confirm with %s', 'cardano-wallet-login' ),
+					walletName
+				);
+			default:
+				return sprintf(
+					/* translators: %s: wallet name, for example Lace. */
+					__( 'Connect %s', 'cardano-wallet-login' ),
+					walletName
+				);
+		}
+	}
+
+	/**
 	 * Button of one wallet.
 	 *
-	 * @param {string} action "login" or "link".
+	 * @param {string} action "login", "link" or "2fa".
 	 * @param {object} wallet Wallet from findWallets().
 	 * @param {object} deps   { document, __, sprintf }.
 	 * @return {HTMLElement} The button.
 	 */
 	function createButton( action, wallet, { document, __, sprintf } ) {
 		const button = document.createElement( 'button' );
-		const label = 'login' === action
-			? sprintf(
-				/* translators: %s: wallet name, for example Lace. */
-				__( 'Log in with %s', 'cardano-wallet-login' ),
-				wallet.name
-			)
-			: sprintf(
-				/* translators: %s: wallet name, for example Lace. */
-				__( 'Connect %s', 'cardano-wallet-login' ),
-				wallet.name
-			);
+		const label = buttonLabel( action, wallet.name, { __, sprintf } );
 
 		button.type = 'button';
 		button.className = 'button cardano-wallet-login__button';
@@ -302,7 +368,7 @@
 			status.textContent = __( 'Waiting for your wallet…', 'cardano-wallet-login' );
 
 			try {
-				await run( wallet, { action, config, request, location: root.location } );
+				await run( wallet, { action, config, request, location: root.location, container } );
 			} catch ( error ) {
 				status.textContent = isCancelled( error ) ? '' : messageFor( error, __ );
 				setBusy( false );
@@ -336,13 +402,14 @@
 				return;
 			}
 
-			// On the profile screen, say why there is no button.
-			if ( 'link' === action && 0 === buttons.length ) {
+			// On the profile screen and in the second factor step, say why there is no button.
+			if ( 'login' !== action && 0 === buttons.length ) {
 				const note = document.createElement( 'p' );
 
 				note.className = 'description';
 				note.textContent = __( 'No Cardano wallet found in this browser.', 'cardano-wallet-login' );
 				container.appendChild( note );
+				container.hidden = false;
 			}
 		};
 
@@ -421,6 +488,8 @@
 	return {
 		WalletLoginError,
 		boot,
+		buttonLabel,
+		confirmSecondFactor,
 		findWallets,
 		isCancelled,
 		messageFor,
@@ -429,5 +498,6 @@
 		run,
 		safeIcon,
 		signChallenge,
+		signPayload,
 	};
 } );

@@ -7,6 +7,9 @@
 	<file>cardano-wallet-login.php</file>
 	<file>uninstall.php</file>
 
+	<!-- Stubs for PHPStan: they repeat classes the PHPUnit bootstrap also defines. -->
+	<exclude-pattern>*/tests/phpstan/*</exclude-pattern>
+
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 	<arg name="colors"/>

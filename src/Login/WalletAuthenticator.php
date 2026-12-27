@@ -96,7 +96,7 @@ class WalletAuthenticator {
 	public function link( int $user_id, string $signature, string $key, string $uri, string $browser_id ): string {
 		$user = get_user_by( 'id', $user_id );
 
-		if ( ! $user instanceof WP_User || ! $this->roles->allows( $user ) ) {
+		if ( ! $user instanceof WP_User || ! $this->roles->allows_linking( $user ) ) {
 			throw new LoginFailed( Failure::NOT_ALLOWED, 'role' );
 		}
 
@@ -109,6 +109,42 @@ class WalletAuthenticator {
 		do_action( 'cardano_wallet_login_linked', $user_id, $stake_address );
 
 		return $stake_address;
+	}
+
+	/**
+	 * Checks the second factor of a user who just passed the password step.
+	 * The challenge is bound to that user; the Two Factor plugin's login nonce
+	 * binds the form to the browser, so no pre-session cookie is needed. The
+	 * excluded roles do not apply: the second factor is meant for them.
+	 *
+	 * @param WP_User $user      User from the password step.
+	 * @param string  $signature COSE_Sign1, hex.
+	 * @param string  $key       COSE_Key, hex.
+	 * @param string  $uri       Form action that redeems the challenge.
+	 *
+	 * @return string The stake address that signed.
+	 *
+	 * @throws LoginFailed When any step fails or the wallet belongs to someone else.
+	 */
+	public function second_factor( WP_User $user, string $signature, string $key, string $uri ): string {
+		$stake_address = $this->verified_stake_address( $signature, $key, $uri, '2fa', self::second_factor_browser( $user->ID ), $user->ID );
+
+		if ( ! in_array( $stake_address, $this->addresses->of_user( $user->ID ), true ) ) {
+			throw new LoginFailed( Failure::UNKNOWN_WALLET, 'second_factor' );
+		}
+
+		return $stake_address;
+	}
+
+	/**
+	 * Fixed browser binding of a second-factor challenge.
+	 *
+	 * @param int $user_id User from the password step.
+	 *
+	 * @return string
+	 */
+	public static function second_factor_browser( int $user_id ): string {
+		return 'two-factor:' . $user_id;
 	}
 
 	/**

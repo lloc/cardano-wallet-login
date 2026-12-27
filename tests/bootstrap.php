@@ -21,6 +21,41 @@ require_once $wp_includes . '/class-wp-http-response.php';
 require_once $wp_includes . '/rest-api/class-wp-rest-response.php';
 require_once $wp_includes . '/rest-api/class-wp-rest-request.php';
 
+// Two Factor's provider base class, as far as WalletProvider needs it.
+if ( ! class_exists( 'Two_Factor_Provider' ) ) {
+	// phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound
+	/**
+	 * Stub of the Two Factor plugin's base class.
+	 */
+	abstract class Two_Factor_Provider {
+		/**
+		 * One instance per provider class.
+		 *
+		 * @return static
+		 */
+		public static function get_instance() {
+			static $instances = array();
+
+			$class = static::class;
+
+			if ( ! isset( $instances[ $class ] ) ) {
+				$instances[ $class ] = new $class();
+			}
+
+			return $instances[ $class ];
+		}
+
+		/**
+		 * Key of the provider.
+		 *
+		 * @return string
+		 */
+		public function get_key() {
+			return get_class( $this );
+		}
+	}
+}
+
 if ( ! class_exists( 'WP_User' ) ) {
 	// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound, Squiz.Commenting
 	/**

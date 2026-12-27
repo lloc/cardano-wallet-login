@@ -21,6 +21,7 @@ use lloc\CardanoWalletLogin\Privacy\PersonalData;
 use lloc\CardanoWalletLogin\Rest\BrowserCookie;
 use lloc\CardanoWalletLogin\Rest\Routes;
 use lloc\CardanoWalletLogin\Support\Translations;
+use lloc\CardanoWalletLogin\TwoFactor\Integration;
 use lloc\CardanoWalletLogin\Support\Value;
 use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\Ui\LoginBlock;
@@ -63,20 +64,23 @@ class Plugin {
 	 * @return self
 	 */
 	public static function create( string $plugin_file ): self {
-		$network   = self::network();
-		$addresses = new StakeAddresses();
-		$roles     = new RolePolicy();
-		$assets    = new Assets( $plugin_file, self::VERSION, $network );
+		$network       = self::network();
+		$addresses     = new StakeAddresses();
+		$roles         = new RolePolicy();
+		$assets        = new Assets( $plugin_file, self::VERSION, $network );
+		$challenges    = new Challenges( $network );
+		$authenticator = self::authenticator( $network, $challenges, $addresses, $roles );
 
 		return new self(
-			self::routes( $network, $addresses, $roles ),
+			new Routes( $challenges, $authenticator, new BrowserCookie(), $addresses ),
 			new Translations( $plugin_file ),
 			new LoginForm( $assets ),
 			new LoginBlock( $assets ),
 			new WooCommerce( $assets ),
 			new ProfileSection( $assets, $addresses, $roles ),
 			new PersonalData( $addresses ),
-			new SettingsPage()
+			new SettingsPage(),
+			new Integration( $challenges, $authenticator, $addresses, $assets )
 		);
 	}
 
@@ -102,26 +106,6 @@ class Plugin {
 		$network = Value::int( get_site_option( self::OPTION_NETWORK, Address::NETWORK_MAINNET ), Address::NETWORK_MAINNET );
 
 		return Address::NETWORK_TESTNET === $network ? Address::NETWORK_TESTNET : Address::NETWORK_MAINNET;
-	}
-
-	/**
-	 * REST layer: challenges, login and link.
-	 *
-	 * @param int            $network   Network the site accepts.
-	 * @param StakeAddresses $addresses Linked stake addresses.
-	 * @param RolePolicy     $roles     Roles excluded from wallet login.
-	 *
-	 * @return Routes
-	 */
-	private static function routes( int $network, StakeAddresses $addresses, RolePolicy $roles ): Routes {
-		$challenges = new Challenges( $network );
-
-		return new Routes(
-			$challenges,
-			self::authenticator( $network, $challenges, $addresses, $roles ),
-			new BrowserCookie(),
-			$addresses
-		);
 	}
 
 	/**
