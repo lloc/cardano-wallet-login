@@ -23,6 +23,7 @@
     "require-dev": {
         "brain/monkey": "^2.6",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "lloc/composer-i18n-scripts": "^1.0",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^9.6",
         "roots/wordpress-no-content": "^7.1",
