@@ -21,7 +21,7 @@ npx wp-env start
 
 ## Conventions
 
-- PHP 8.3+, WordPress 6.7+, WordPress Coding Standards (snake_case, Yoda, tabs).
+- PHP 8.3+, WordPress 7.0+ (PHP-only block with `autoRegister`, no build step), WordPress Coding Standards (snake_case, Yoda, tabs).
 - Spec: `docs/specs/wallet-login.md` in `lloc/cardano-signature-verifier`. Keep
   it in sync when behavior changes.
 - v1 accepts only signatures made with the reward address

@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/lloc/cardano-wallet-login
  * Description:       Log in to WordPress with a Cardano wallet (CIP-30). The signature is verified on your server: no chain access, no third-party service.
  * Version:           0.1.0
- * Requires at least: 6.7
+ * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            Dennis Ploetner
  * Author URI:        https://ploetner.io

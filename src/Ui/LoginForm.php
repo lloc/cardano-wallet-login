@@ -54,9 +54,6 @@ class LoginForm implements Hookable {
 	 * @return void
 	 */
 	public function render(): void {
-		printf(
-			'<div class="cardano-wallet-login" data-action="login" hidden><p class="cardano-wallet-login__separator">%s</p></div>',
-			esc_html__( 'or', 'cardano-wallet-login' )
-		);
+		echo LoginButtons::markup( true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in LoginButtons.
 	}
 }

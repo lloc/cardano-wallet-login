@@ -12,7 +12,7 @@
 	<arg name="parallel" value="8"/>
 
 	<config name="testVersion" value="8.3-"/>
-	<config name="minimum_wp_version" value="6.7"/>
+	<config name="minimum_wp_version" value="7.0"/>
 
 	<rule ref="WordPress-Extra"/>
 

@@ -33,9 +33,19 @@ addresses of a wallet account.
   profile one "Connect" button per wallet. Administrators can remove a wallet
   from another user (`edit_user`), but only the owner can link one, because
   linking needs the owner's signature.
+- **Block** *Cardano Wallet Login* (`cardano-wallet-login/login`): the same
+  buttons anywhere on the site, for visitors who are not logged in. After the
+  login they return to the page. The editor shows a static preview.
+- **WooCommerce**: the buttons in the login form of *My Account* and the
+  checkout. After the login the customer lands on *My Account*.
 
-The script is plain JavaScript without a build step (`assets/js/wallet-login.js`)
-and uses `wp.apiFetch` and `wp.i18n`.
+There is no shortcode: the block covers block themes, the hooks cover login
+forms. A shortcode may follow if a page builder needs one.
+
+Requires WordPress 7.0: the block is registered in PHP only
+(`supports.autoRegister`). Together with the plain script
+(`assets/js/wallet-login.js`, using `wp.apiFetch` and `wp.i18n`) the plugin
+needs no build step.
 
 ## Security
 
