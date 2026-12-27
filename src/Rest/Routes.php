@@ -12,6 +12,7 @@ namespace lloc\CardanoWalletLogin\Rest;
 use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Login\LoginFailed;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
+use lloc\CardanoWalletLogin\Support\Value;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use WP_Error;
 use WP_REST_Request;
@@ -124,7 +125,7 @@ class Routes {
 	 * @return bool
 	 */
 	public function can_unlink( WP_REST_Request $request ): bool {
-		$user_id = (int) $request->get_param( 'user_id' );
+		$user_id = Value::int( $request->get_param( 'user_id' ) );
 
 		return $user_id > 0 && current_user_can( 'edit_user', $user_id );
 	}
@@ -148,7 +149,7 @@ class Routes {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function challenge( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$client = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$client = sanitize_text_field( wp_unslash( Value::string( $_SERVER['REMOTE_ADDR'] ?? '' ) ) );
 
 		if ( $this->challenges->throttled( $client ) ) {
 			return new WP_Error(
@@ -158,7 +159,7 @@ class Routes {
 			);
 		}
 
-		$action    = (string) $request->get_param( 'action' );
+		$action    = Value::string( $request->get_param( 'action' ) );
 		$user_id   = 'link' === $action ? get_current_user_id() : null;
 		$challenge = $this->challenges->issue( $action, self::uri( $action ), $this->cookie->ensure(), $user_id );
 
@@ -181,8 +182,8 @@ class Routes {
 	public function login( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		try {
 			$user = $this->authenticator->login(
-				(string) $request->get_param( 'signature' ),
-				(string) $request->get_param( 'key' ),
+				Value::string( $request->get_param( 'signature' ) ),
+				Value::string( $request->get_param( 'key' ) ),
 				self::uri( 'login' ),
 				$this->browser_id()
 			);
@@ -194,7 +195,7 @@ class Routes {
 		wp_set_auth_cookie( $user->ID, false, is_ssl() );
 		do_action( 'wp_login', $user->user_login, $user );
 
-		return new WP_REST_Response( array( 'redirect' => self::redirect( (string) $request->get_param( 'redirect_to' ), $user ) ) );
+		return new WP_REST_Response( array( 'redirect' => self::redirect( Value::string( $request->get_param( 'redirect_to' ) ), $user ) ) );
 	}
 
 	/**
@@ -208,8 +209,8 @@ class Routes {
 		try {
 			$stake_address = $this->authenticator->link(
 				get_current_user_id(),
-				(string) $request->get_param( 'signature' ),
-				(string) $request->get_param( 'key' ),
+				Value::string( $request->get_param( 'signature' ) ),
+				Value::string( $request->get_param( 'key' ) ),
 				self::uri( 'link' ),
 				$this->browser_id()
 			);
@@ -228,8 +229,8 @@ class Routes {
 	 * @return WP_REST_Response
 	 */
 	public function unlink( WP_REST_Request $request ): WP_REST_Response {
-		$user_id       = (int) $request->get_param( 'user_id' );
-		$stake_address = (string) $request->get_param( 'stake_address' );
+		$user_id       = Value::int( $request->get_param( 'user_id' ) );
+		$stake_address = Value::string( $request->get_param( 'stake_address' ) );
 		$unlinked      = $this->addresses->unlink( $user_id, $stake_address );
 
 		if ( $unlinked ) {

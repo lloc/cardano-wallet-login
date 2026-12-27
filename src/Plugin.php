@@ -16,6 +16,7 @@ use lloc\CardanoWalletLogin\Login\PayloadValidator;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
 use lloc\CardanoWalletLogin\Rest\BrowserCookie;
 use lloc\CardanoWalletLogin\Rest\Routes;
+use lloc\CardanoWalletLogin\Support\Value;
 use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\Ui\LoginForm;
 use lloc\CardanoWalletLogin\Ui\ProfileSection;
@@ -88,7 +89,7 @@ class Plugin {
 	 * @return int
 	 */
 	public static function network(): int {
-		$network = (int) get_site_option( self::OPTION_NETWORK, Address::NETWORK_MAINNET );
+		$network = Value::int( get_site_option( self::OPTION_NETWORK, Address::NETWORK_MAINNET ), Address::NETWORK_MAINNET );
 
 		return Address::NETWORK_TESTNET === $network ? Address::NETWORK_TESTNET : Address::NETWORK_MAINNET;
 	}
