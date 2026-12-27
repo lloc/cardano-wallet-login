@@ -37,6 +37,27 @@ class PersonalData {
 	public function register(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'add_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'add_eraser' ) );
+		add_action( 'admin_init', array( $this, 'add_policy_text' ) );
+	}
+
+	/**
+	 * Suggests text for the privacy policy (Settings, Privacy, Policy Guide).
+	 *
+	 * @return void
+	 */
+	public function add_policy_text(): void {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$text = sprintf(
+			'<p class="privacy-policy-tutorial">%1$s</p><p>%2$s</p><p>%3$s</p>',
+			esc_html__( 'Suggested text for sites where users can log in with a Cardano wallet.', 'cardano-wallet-login' ),
+			esc_html__( 'If you link a Cardano wallet to your account, we store its stake address with your account so you can log in with the wallet. A stake address is public on the Cardano blockchain: anyone who knows it can see the wallet\'s holdings and transactions. Linking it to your account connects that information to you.', 'cardano-wallet-login' ),
+			esc_html__( 'The signature is verified on this server. No data is sent to third parties. You can remove a linked wallet in your profile at any time, and it is included when you request an export or erasure of your personal data.', 'cardano-wallet-login' )
+		);
+
+		wp_add_privacy_policy_content( __( 'Cardano Wallet Login', 'cardano-wallet-login' ), wp_kses_post( $text ) );
 	}
 
 	/**

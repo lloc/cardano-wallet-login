@@ -111,4 +111,14 @@ final class PersonalDataTest extends TestCase {
 
 		$this->assertFalse( ( new PersonalData( $this->addresses ) )->erase( self::EMAIL )['items_removed'] );
 	}
+
+	public function test_suggests_privacy_policy_text(): void {
+		Functions\when( 'esc_html__' )->returnArg();
+		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\expect( 'wp_add_privacy_policy_content' )
+			->once()
+			->with( 'Cardano Wallet Login', \Mockery::on( static fn ( string $text ): bool => str_contains( $text, 'public on the Cardano blockchain' ) ) );
+
+		( new PersonalData( $this->addresses ) )->add_policy_text();
+	}
 }
