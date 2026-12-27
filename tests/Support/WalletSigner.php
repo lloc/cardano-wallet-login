@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Tests\Support;
 
-use lloc\CardanoSignatureVerifier\Address\Address;
-use lloc\CardanoSignatureVerifier\Address\KeyHash;
+use lloc\CardanoAddress\Address;
+use lloc\CardanoAddress\KeyHash;
 
 /**
  * A test wallet with one key, signing like a CIP-30 wallet's signData().

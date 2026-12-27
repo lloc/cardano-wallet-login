@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Admin;
 
-use lloc\CardanoSignatureVerifier\Address\Address;
+use lloc\CardanoAddress\Address;
 use lloc\CardanoWalletLogin\Hookable;
 use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\Plugin;
