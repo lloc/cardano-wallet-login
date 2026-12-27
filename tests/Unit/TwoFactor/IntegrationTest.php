@@ -22,6 +22,8 @@ use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use WP_User;
 
 /**
@@ -111,10 +113,9 @@ final class IntegrationTest extends TestCase {
 	/**
 	 * Without Two Factor, WalletProvider must stay unloaded: it extends a class
 	 * that only Two Factor defines. Own process, because other tests load it.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_registering_does_not_load_the_provider_class(): void {
 		$integration = $this->integration();
 

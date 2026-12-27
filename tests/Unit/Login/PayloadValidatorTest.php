@@ -13,6 +13,7 @@ use lloc\CardanoWalletLogin\Login\Failure;
 use lloc\CardanoWalletLogin\Login\LoginFailed;
 use lloc\CardanoWalletLogin\Login\PayloadValidator;
 use lloc\CardanoWalletLogin\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Checks of the signed payload.
@@ -63,11 +64,10 @@ final class PayloadValidatorTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalid_provider
-	 *
 	 * @param string $payload Payload to check.
 	 * @param string $detail  Expected detail.
 	 */
+	#[DataProvider( 'invalid_provider' )]
 	public function test_rejects( string $payload, string $detail ): void {
 		$validator = new PayloadValidator( 'example.com', 0 );
 

@@ -11,6 +11,7 @@ namespace lloc\CardanoWalletLogin\Tests\Unit\Challenge;
 
 use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Issuing and redeeming challenges.
@@ -96,12 +97,11 @@ final class ChallengesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider mismatch_provider
-	 *
 	 * @param string   $action     Action at redemption.
 	 * @param string   $browser    Browser at redemption.
 	 * @param int|null $user_id    User at redemption.
 	 */
+	#[DataProvider( 'mismatch_provider' )]
 	public function test_redeem_rejects_mismatches( string $action, string $browser, ?int $user_id ): void {
 		$challenges = new Challenges( 0 );
 		$challenge  = $challenges->issue( 'link', self::URI, self::BROWSER, 7 );
