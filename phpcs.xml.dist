@@ -5,6 +5,7 @@
 	<file>src</file>
 	<file>tests</file>
 	<file>cardano-wallet-login.php</file>
+	<file>uninstall.php</file>
 
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>

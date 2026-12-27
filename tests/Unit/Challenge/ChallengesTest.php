@@ -48,17 +48,26 @@ final class ChallengesTest extends TestCase {
 		$challenges = new Challenges( 0 );
 
 		for ( $i = 0; $i < Challenges::RATE_LIMIT; $i++ ) {
-			$this->assertFalse( $challenges->throttled( '192.0.2.1' ) );
+			$this->assertFalse( $challenges->throttled( '192.0.2.1', 1200 ) );
 		}
 
-		$this->assertTrue( $challenges->throttled( '192.0.2.1' ) );
-		$this->assertFalse( $challenges->throttled( '192.0.2.2' ) );
+		$this->assertTrue( $challenges->throttled( '192.0.2.1', 1200 ) );
+		$this->assertFalse( $challenges->throttled( '192.0.2.2', 1200 ) );
+	}
+
+	public function test_throttled_starts_again_every_minute(): void {
+		$challenges = new Challenges( 0 );
+
+		// One request every 50 seconds never reaches the limit.
+		for ( $i = 0; $i < 3 * Challenges::RATE_LIMIT; $i++ ) {
+			$this->assertFalse( $challenges->throttled( '192.0.2.1', 1200 + 50 * $i ) );
+		}
 	}
 
 	public function test_throttled_can_be_switched_off(): void {
 		\Brain\Monkey\Filters\expectApplied( 'cardano_wallet_login_rate_limit' )->andReturn( 0 );
 
-		$this->assertFalse( ( new Challenges( 0 ) )->throttled( '192.0.2.1' ) );
+		$this->assertFalse( ( new Challenges( 0 ) )->throttled( '192.0.2.1', 1200 ) );
 		$this->assertSame( array(), $this->transients );
 	}
 
@@ -67,6 +76,14 @@ final class ChallengesTest extends TestCase {
 		$challenge  = $challenges->issue( 'login', self::URI, self::BROWSER );
 
 		$this->assertTrue( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
+		$this->assertFalse( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
+	}
+
+	public function test_redeem_fails_if_another_request_deleted_the_challenge(): void {
+		$challenges = new Challenges( 0 );
+		$challenge  = $challenges->issue( 'login', self::URI, self::BROWSER );
+		\Brain\Monkey\Functions\when( 'delete_transient' )->justReturn( false );
+
 		$this->assertFalse( $challenges->redeem( $challenge->nonce, 'login', self::BROWSER ) );
 	}
 

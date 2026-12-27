@@ -33,13 +33,15 @@ class StakeAddresses {
 				'blog_id'     => 0,
 				'meta_key'    => self::META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'  => $stake_address, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				'number'      => 2,
 				'fields'      => 'ID',
 				'count_total' => false,
 			)
 		);
 
-		return 1 === count( $ids ) ? (int) $ids[0] : null;
+		// Two links at the same time can store the address twice for one user.
+		$ids = array_unique( array_map( 'intval', $ids ) );
+
+		return 1 === count( $ids ) ? $ids[0] : null;
 	}
 
 	/**
@@ -78,7 +80,18 @@ class StakeAddresses {
 			return $owner === $user_id;
 		}
 
-		return false !== add_user_meta( $user_id, self::META_KEY, $stake_address );
+		if ( false === add_user_meta( $user_id, self::META_KEY, $stake_address ) ) {
+			return false;
+		}
+
+		// Someone else may have linked it since the check: then step back.
+		if ( $this->find_user( $stake_address ) !== $user_id ) {
+			$this->unlink( $user_id, $stake_address );
+
+			return false;
+		}
+
+		return true;
 	}
 
 	/**

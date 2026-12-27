@@ -11,12 +11,22 @@ permissions:
   contents: write
 
 jobs:
+  qa:
+    uses: ./.github/workflows/qa.yml
+
   release:
+    needs: qa
     name: Build zip and publish release asset
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tag
         uses: actions/checkout@v7
+
+      - name: Check that the tag matches both versions
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qE "^ \* Version: +${version//./\\.}$" cardano-wallet-login.php || { echo "::error::Plugin header is not $version"; exit 1; }
+          grep -qF "VERSION = '$version';" src/Plugin.php || { echo "::error::Plugin::VERSION is not $version"; exit 1; }
 
       # The oldest supported PHP, so the installed dependencies run on all versions.
       - name: Setup PHP

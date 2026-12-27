@@ -144,7 +144,7 @@ class SettingsPage implements Hookable {
 	}
 
 	/**
-	 * Only known role slugs, each once.
+	 * Only selectable role slugs, each once.
 	 *
 	 * @param mixed $value Submitted value.
 	 *
@@ -155,7 +155,7 @@ class SettingsPage implements Hookable {
 			return array();
 		}
 
-		$known = array_keys( $this->roles() );
+		$known = array_keys( $this->selectable_roles() );
 
 		return array_values( array_unique( array_intersect( array_filter( $value, 'is_string' ), $known ) ) );
 	}
@@ -167,7 +167,7 @@ class SettingsPage implements Hookable {
 	 */
 	public function render(): void {
 		$network  = Plugin::network();
-		$excluded = ( new RolePolicy() )->excluded_roles();
+		$excluded = RolePolicy::stored_roles();
 		$multi    = is_multisite();
 
 		echo '<div class="wrap"><h1>' . esc_html__( 'Cardano Wallet Login', 'cardano-wallet-login' ) . '</h1>';
@@ -201,7 +201,7 @@ class SettingsPage implements Hookable {
 		echo '</fieldset></td></tr>';
 
 		echo '<tr><th scope="row">' . esc_html__( 'Roles without wallet login', 'cardano-wallet-login' ) . '</th><td><fieldset>';
-		foreach ( $this->roles() as $slug => $name ) {
+		foreach ( $this->selectable_roles() as $slug => $name ) {
 			printf(
 				'<label><input type="checkbox" name="%1$s[]" value="%2$s"%3$s> %4$s</label><br>',
 				esc_attr( RolePolicy::OPTION ),
@@ -216,6 +216,18 @@ class SettingsPage implements Hookable {
 		echo '</table>';
 		submit_button();
 		echo '</form></div>';
+	}
+
+	/**
+	 * The roles of this site plus stored ones it does not know, for example a
+	 * role of another site in the network, so that saving does not drop them.
+	 *
+	 * @return array<string, string>
+	 */
+	private function selectable_roles(): array {
+		$stored = RolePolicy::stored_roles();
+
+		return $this->roles() + array_combine( $stored, $stored );
 	}
 
 	/**

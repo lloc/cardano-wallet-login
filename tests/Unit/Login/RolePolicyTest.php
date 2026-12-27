@@ -29,6 +29,14 @@ final class RolePolicyTest extends TestCase {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 */
+	protected function tearDown(): void {
+		WP_User::$site_roles = array();
+		parent::tearDown();
+	}
+
+	/**
 	 * A user with roles.
 	 *
 	 * @param list<string> $roles Roles on the current site.
@@ -74,9 +82,31 @@ final class RolePolicyTest extends TestCase {
 		$this->assertFalse( ( new RolePolicy() )->allows( self::user( array( 'shop_manager' ) ) ) );
 	}
 
+	public function test_a_role_on_another_site_counts_on_multisite(): void {
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		Functions\when( 'is_multisite' )->justReturn( true );
+		Functions\when( 'is_super_admin' )->justReturn( false );
+		Functions\when( 'get_blogs_of_user' )->justReturn(
+			array(
+				1 => (object) array( 'userblog_id' => 1 ),
+				2 => (object) array( 'userblog_id' => 2 ),
+			)
+		);
+
+		WP_User::$site_roles = array(
+			1 => array( 'subscriber' ),
+			2 => array( 'administrator' ),
+		);
+		$this->assertFalse( ( new RolePolicy() )->allows( self::user( array( 'subscriber' ) ) ) );
+
+		WP_User::$site_roles = array( 2 => array( 'editor' ) );
+		$this->assertTrue( ( new RolePolicy() )->allows( self::user( array( 'subscriber' ) ) ) );
+	}
+
 	public function test_super_admin_counts_as_administrator_on_multisite(): void {
 		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
 		Functions\when( 'is_multisite' )->justReturn( true );
+		Functions\when( 'get_blogs_of_user' )->justReturn( array() );
 		Functions\expect( 'is_super_admin' )->once()->with( 4 )->andReturn( true );
 
 		$this->assertFalse( ( new RolePolicy() )->allows( self::user( array() ) ) );
