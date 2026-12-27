@@ -9,16 +9,6 @@
             "homepage": "https://ploetner.io"
         }
     ],
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/lloc/cardano-address"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/lloc/cardano-signature-verifier"
-        }
-    ],
     "require": {
         "php": ">=8.3",
         "ext-sodium": "*",
