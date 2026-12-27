@@ -49,6 +49,7 @@ abstract class TestCase extends PHPUnitTestCase {
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
 		Functions\when( '__' )->returnArg();
+		Functions\when( 'get_site_option' )->alias( static fn ( string $name, $fallback = false ) => $fallback );
 		Functions\when( 'set_transient' )->alias(
 			function ( string $key, $value ): bool {
 				$this->transients[ $key ] = $value;
