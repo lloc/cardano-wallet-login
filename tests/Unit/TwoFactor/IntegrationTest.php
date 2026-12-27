@@ -95,7 +95,7 @@ final class IntegrationTest extends TestCase {
 		$providers   = $integration->add_provider( array( 'Two_Factor_Totp' => '/totp.php' ) );
 
 		$this->assertArrayHasKey( 'Two_Factor_Totp', $providers );
-		$this->assertFileExists( $providers[ WalletProvider::KEY ] );
+		$this->assertFileExists( $providers[ Integration::PROVIDER_KEY ] );
 		$this->assertSame( WalletProvider::class, $integration->class_name() );
 	}
 
@@ -105,7 +105,23 @@ final class IntegrationTest extends TestCase {
 		$integration->register();
 
 		$this->assertNotFalse( has_filter( 'two_factor_providers', array( $integration, 'add_provider' ) ) );
-		$this->assertNotFalse( has_filter( 'two_factor_provider_classname_' . WalletProvider::KEY, array( $integration, 'class_name' ) ) );
+		$this->assertNotFalse( has_filter( 'two_factor_provider_classname_' . Integration::PROVIDER_KEY, array( $integration, 'class_name' ) ) );
+	}
+
+	/**
+	 * Without Two Factor, WalletProvider must stay unloaded: it extends a class
+	 * that only Two Factor defines. Own process, because other tests load it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_registering_does_not_load_the_provider_class(): void {
+		$integration = $this->integration();
+
+		$integration->register();
+		$integration->add_provider( array() );
+
+		$this->assertFalse( class_exists( WalletProvider::class, false ) );
 	}
 
 	public function test_available_once_a_wallet_is_linked(): void {

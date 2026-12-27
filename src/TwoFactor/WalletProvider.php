@@ -20,7 +20,7 @@ use WP_User;
  */
 class WalletProvider extends Two_Factor_Provider {
 
-	public const KEY = 'Cardano_Wallet_Login_Two_Factor';
+	public const KEY = Integration::PROVIDER_KEY;
 
 	/**
 	 * Set by Integration before Two Factor creates the provider.

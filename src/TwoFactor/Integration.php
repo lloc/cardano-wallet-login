@@ -21,8 +21,15 @@ use WP_User;
  * Registers WalletProvider with the Two Factor plugin (WordPress/two-factor)
  * and holds what the provider does, so it can be tested without that plugin.
  * Without Two Factor the filters never run (docs/specs/decisions.md, 4).
+ *
+ * Nothing here may load WalletProvider before Two Factor does: it extends
+ * Two_Factor_Provider, so loading it without that plugin is a fatal error.
+ * That is why the key lives here and not in WalletProvider. WalletProvider::class
+ * is fine, it does not load the class.
  */
 class Integration implements Hookable {
+
+	public const PROVIDER_KEY = 'Cardano_Wallet_Login_Two_Factor';
 
 	public const SIGNATURE_FIELD = 'cardano_wallet_login_signature';
 	public const KEY_FIELD       = 'cardano_wallet_login_key';
@@ -50,7 +57,7 @@ class Integration implements Hookable {
 	 */
 	public function register(): void {
 		add_filter( 'two_factor_providers', array( $this, 'add_provider' ) );
-		add_filter( 'two_factor_provider_classname_' . WalletProvider::KEY, array( $this, 'class_name' ) );
+		add_filter( 'two_factor_provider_classname_' . self::PROVIDER_KEY, array( $this, 'class_name' ) );
 	}
 
 	/**
@@ -62,9 +69,7 @@ class Integration implements Hookable {
 	 * @return array<string, string>
 	 */
 	public function add_provider( array $providers ): array {
-		WalletProvider::use_integration( $this );
-
-		$providers[ WalletProvider::KEY ] = __DIR__ . '/WalletProvider.php';
+		$providers[ self::PROVIDER_KEY ] = __DIR__ . '/WalletProvider.php';
 
 		return $providers;
 	}
@@ -76,6 +81,9 @@ class Integration implements Hookable {
 	 * @return string
 	 */
 	public function class_name(): string {
+		// Two Factor has loaded Two_Factor_Provider and required our file by now.
+		WalletProvider::use_integration( $this );
+
 		return WalletProvider::class;
 	}
 
