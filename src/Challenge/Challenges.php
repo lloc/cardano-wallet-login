@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Challenge;
 
+use lloc\CardanoWalletLogin\Support\Value;
+
 /**
  * Challenges in the CIP-93 style: uri, action, actionText, timestamp, plus
  * domain, network and a nonce. Each nonce is stored for a few minutes, bound
@@ -83,14 +85,14 @@ class Challenges {
 	 * @return bool True if the client asked too often.
 	 */
 	public function throttled( string $client ): bool {
-		$limit = (int) apply_filters( 'cardano_wallet_login_rate_limit', self::RATE_LIMIT, $client );
+		$limit = Value::int( apply_filters( 'cardano_wallet_login_rate_limit', self::RATE_LIMIT, $client ), self::RATE_LIMIT );
 
 		if ( $limit < 1 ) {
 			return false;
 		}
 
 		$key   = self::RATE_PREFIX . hash( 'sha256', $client );
-		$count = (int) get_transient( $key );
+		$count = Value::int( get_transient( $key ) );
 
 		if ( $count >= $limit ) {
 			return true;

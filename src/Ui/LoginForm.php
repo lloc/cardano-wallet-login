@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Ui;
 
+use lloc\CardanoWalletLogin\Support\Value;
+
 /**
  * Adds a container to the login form. The script fills it with one button per
  * wallet it finds and leaves it hidden when there is none.
@@ -40,7 +42,7 @@ class LoginForm {
 	 */
 	public function enqueue(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only, as on wp-login.php.
-		$redirect_to = isset( $_REQUEST['redirect_to'] ) ? sanitize_url( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
+		$redirect_to = sanitize_url( wp_unslash( Value::string( $_REQUEST['redirect_to'] ?? '' ) ) );
 
 		$this->assets->enqueue( $redirect_to );
 	}
