@@ -23,6 +23,7 @@
     "require-dev": {
         "brain/monkey": "^2.6",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "lloc/composer-i18n-scripts": "^1.0",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^9.6",
         "roots/wordpress-no-content": "^7.1",
@@ -46,6 +47,7 @@
         },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
+            "lloc/composer-i18n-scripts": true,
             "roots/wordpress-core-installer": true
         },
         "sort-packages": true
@@ -58,6 +60,12 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "phpunit": "phpunit",
         "test:js": "node --test tests/js/*.test.cjs",
+        "i18n": [
+            "@composer i18n:make-pot",
+            "@composer i18n:update-po",
+            "@composer i18n:make-mo",
+            "@composer i18n:make-json"
+        ],
         "build": "bash bin/git-release.sh",
         "qa": [
             "@phpcs",

@@ -221,10 +221,16 @@
 		for ( const wallet of wallets ) {
 			const button = document.createElement( 'button' );
 			const label = 'login' === action
-				/* translators: %s: wallet name, for example Lace. */
-				? sprintf( __( 'Log in with %s', 'cardano-wallet-login' ), wallet.name )
-				/* translators: %s: wallet name, for example Lace. */
-				: sprintf( __( 'Connect %s', 'cardano-wallet-login' ), wallet.name );
+				? sprintf(
+					/* translators: %s: wallet name, for example Lace. */
+					__( 'Log in with %s', 'cardano-wallet-login' ),
+					wallet.name
+				)
+				: sprintf(
+					/* translators: %s: wallet name, for example Lace. */
+					__( 'Connect %s', 'cardano-wallet-login' ),
+					wallet.name
+				);
 
 			button.type = 'button';
 			button.className = 'button cardano-wallet-login__button';
