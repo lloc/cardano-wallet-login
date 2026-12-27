@@ -29,6 +29,9 @@
 	/** CIP-30 DataSignError.UserDeclined: the user did not sign. */
 	const USER_DECLINED = 3;
 
+	/** Server errors whose translated message is shown to the user. */
+	const SHOWN_ERRORS = [ 'cardano_wallet_login_failed', 'cardano_wallet_login_throttled' ];
+
 	/** Wallet extensions may inject window.cardano after the page loads. */
 	const RETRY_DELAYS = [ 300, 1000, 2500 ];
 
@@ -153,7 +156,7 @@
 				return __( 'Your wallet has no stake address. Delegate or register a stake key, then try again.', 'cardano-wallet-login' );
 		}
 
-		if ( error && typeof error === 'object' && typeof error.message === 'string' && 'cardano_wallet_login_failed' === error.code ) {
+		if ( error && typeof error === 'object' && typeof error.message === 'string' && SHOWN_ERRORS.includes( error.code ) ) {
 			return error.message;
 		}
 
@@ -201,97 +204,132 @@
 	}
 
 	/**
-	 * Fills a container with one button per wallet.
+	 * REST requests of visitors, without the wp_rest nonce. In a cached page the
+	 * nonce may have expired, and WordPress would refuse the request.
 	 *
-	 * @param {HTMLElement} container Element with data-action.
-	 * @param {object[]}    wallets   Wallets from findWallets().
-	 * @param {object}      deps      { document, __, sprintf, onPick }.
-	 * @return {void}
+	 * @param {Function} fetch   window.fetch.
+	 * @param {string}   restUrl URL of the plugin namespace.
+	 * @return {Function} ({path, method, data}) => Promise, rejects with the REST error.
 	 */
-	function renderButtons( container, wallets, { document, __, sprintf, onPick } ) {
-		const action = container.dataset.action;
-		const list = document.createElement( 'div' );
-		const status = document.createElement( 'p' );
+	function publicClient( fetch, restUrl ) {
+		return async ( { path, method, data } ) => {
+			const response = await fetch( restUrl + path, {
+				method,
+				credentials: 'include',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify( data ),
+			} );
+			const body = await response.json();
 
-		list.className = 'cardano-wallet-login__wallets';
-		status.className = 'cardano-wallet-login__status';
-		status.setAttribute( 'role', 'status' );
-		status.setAttribute( 'aria-live', 'polite' );
-
-		for ( const wallet of wallets ) {
-			const button = document.createElement( 'button' );
-			const label = 'login' === action
-				? sprintf(
-					/* translators: %s: wallet name, for example Lace. */
-					__( 'Log in with %s', 'cardano-wallet-login' ),
-					wallet.name
-				)
-				: sprintf(
-					/* translators: %s: wallet name, for example Lace. */
-					__( 'Connect %s', 'cardano-wallet-login' ),
-					wallet.name
-				);
-
-			button.type = 'button';
-			button.className = 'button cardano-wallet-login__button';
-
-			if ( wallet.icon ) {
-				const icon = document.createElement( 'img' );
-
-				icon.src = wallet.icon;
-				icon.alt = '';
-				icon.width = 20;
-				icon.height = 20;
-				button.appendChild( icon );
+			if ( ! response.ok ) {
+				throw body;
 			}
 
-			button.appendChild( document.createTextNode( label ) );
-			button.addEventListener( 'click', () => onPick( wallet, { list, status } ) );
-			list.appendChild( button );
+			return body;
+		};
+	}
+
+	/**
+	 * Button of one wallet.
+	 *
+	 * @param {string} action "login" or "link".
+	 * @param {object} wallet Wallet from findWallets().
+	 * @param {object} deps   { document, __, sprintf }.
+	 * @return {HTMLElement} The button.
+	 */
+	function createButton( action, wallet, { document, __, sprintf } ) {
+		const button = document.createElement( 'button' );
+		const label = 'login' === action
+			? sprintf(
+				/* translators: %s: wallet name, for example Lace. */
+				__( 'Log in with %s', 'cardano-wallet-login' ),
+				wallet.name
+			)
+			: sprintf(
+				/* translators: %s: wallet name, for example Lace. */
+				__( 'Connect %s', 'cardano-wallet-login' ),
+				wallet.name
+			);
+
+		button.type = 'button';
+		button.className = 'button cardano-wallet-login__button';
+
+		if ( wallet.icon ) {
+			const icon = document.createElement( 'img' );
+
+			icon.src = wallet.icon;
+			icon.alt = '';
+			icon.width = 20;
+			icon.height = 20;
+			button.appendChild( icon );
 		}
 
-		container.appendChild( list );
-		container.appendChild( status );
-		container.hidden = false;
+		button.appendChild( document.createTextNode( label ) );
+
+		return button;
 	}
 
 	/**
 	 * Wires a container: buttons, busy state, messages.
 	 *
 	 * @param {HTMLElement} container Element with data-action.
-	 * @param {object}      env       { root, config, request, __, sprintf }.
+	 * @param {object}      env       { root, config, request, publicRequest, __, sprintf }.
 	 * @return {void}
 	 */
 	function setUpContainer( container, env ) {
-		const { root, config, request, __, sprintf } = env;
+		const { root, config, __, sprintf } = env;
+		const { document } = root;
 		const action = container.dataset.action;
+		const request = 'login' === action ? env.publicRequest : env.request;
+		const list = document.createElement( 'div' );
+		const status = document.createElement( 'p' );
+		const buttons = [];
+		const shown = new Set();
+		let busy = false;
 
-		const show = ( wallets ) => renderButtons( container, wallets, {
-			document: root.document,
-			__,
-			sprintf,
-			onPick: async ( wallet, { list, status } ) => {
-				const buttons = list.querySelectorAll( 'button' );
+		list.className = 'cardano-wallet-login__wallets';
+		status.className = 'cardano-wallet-login__status';
+		status.setAttribute( 'role', 'status' );
+		status.setAttribute( 'aria-live', 'polite' );
 
-				buttons.forEach( ( button ) => ( button.disabled = true ) );
-				status.textContent = __( 'Waiting for your wallet…', 'cardano-wallet-login' );
+		const setBusy = ( value ) => {
+			busy = value;
+			buttons.forEach( ( button ) => ( button.disabled = value ) );
+		};
 
-				try {
-					await run( wallet, { action, config, request, location: root.location } );
-				} catch ( error ) {
-					status.textContent = isCancelled( error ) ? '' : messageFor( error, __ );
-					buttons.forEach( ( button ) => ( button.disabled = false ) );
-				}
-			},
-		} );
+		const pick = async ( wallet ) => {
+			setBusy( true );
+			status.textContent = __( 'Waiting for your wallet…', 'cardano-wallet-login' );
 
-		const attempt = ( index ) => {
-			const wallets = findWallets( root.cardano );
-
-			if ( wallets.length > 0 ) {
-				show( wallets );
-				return;
+			try {
+				await run( wallet, { action, config, request, location: root.location } );
+			} catch ( error ) {
+				status.textContent = isCancelled( error ) ? '' : messageFor( error, __ );
+				setBusy( false );
 			}
+		};
+
+		const show = ( wallet ) => {
+			const button = createButton( action, wallet, { document, __, sprintf } );
+
+			if ( 0 === buttons.length ) {
+				container.appendChild( list );
+				container.appendChild( status );
+				container.hidden = false;
+			}
+
+			button.disabled = busy;
+			button.addEventListener( 'click', () => pick( wallet ) );
+			buttons.push( button );
+			list.appendChild( button );
+			shown.add( wallet.id ).add( wallet.wallet );
+		};
+
+		// All attempts run, as each extension injects its wallet in its own time.
+		const attempt = ( index ) => {
+			findWallets( root.cardano )
+				.filter( ( { id, wallet } ) => ! shown.has( id ) && ! shown.has( wallet ) )
+				.forEach( show );
 
 			if ( index < RETRY_DELAYS.length ) {
 				root.setTimeout( () => attempt( index + 1 ), RETRY_DELAYS[ index ] );
@@ -299,8 +337,8 @@
 			}
 
 			// On the profile screen, say why there is no button.
-			if ( 'link' === action ) {
-				const note = root.document.createElement( 'p' );
+			if ( 'link' === action && 0 === buttons.length ) {
+				const note = document.createElement( 'p' );
 
 				note.className = 'description';
 				note.textContent = __( 'No Cardano wallet found in this browser.', 'cardano-wallet-login' );
@@ -364,6 +402,7 @@
 				root,
 				config,
 				request: restClient( wp.apiFetch, config.namespace ),
+				publicRequest: publicClient( root.fetch.bind( root ), config.restUrl ),
 				__: wp.i18n.__,
 				sprintf: wp.i18n.sprintf,
 			};
@@ -385,6 +424,7 @@
 		findWallets,
 		isCancelled,
 		messageFor,
+		publicClient,
 		restClient,
 		run,
 		safeIcon,

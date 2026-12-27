@@ -185,6 +185,10 @@ test( 'messageFor explains known problems and stays generic otherwise', () => {
 		login.messageFor( { code: 'cardano_wallet_login_failed', message: 'Translated failure.' }, __ ),
 		'Translated failure.'
 	);
+	assert.equal(
+		login.messageFor( { code: 'cardano_wallet_login_throttled', message: 'Wait a minute.' }, __ ),
+		'Wait a minute.'
+	);
 	assert.equal( login.messageFor( { code: 'rest_forbidden', message: '<b>raw</b>' }, __ ), 'The wallet login failed.' );
 } );
 
@@ -195,4 +199,122 @@ test( 'restClient prefixes the namespace', async () => {
 	await request( { path: '/challenge', method: 'POST', data: { action: 'link' } } );
 
 	assert.deepEqual( seen, [ { path: '/cardano-wallet-login/v1/challenge', method: 'POST', data: { action: 'link' } } ] );
+} );
+
+test( 'publicClient sends no nonce and rejects with the REST error', async () => {
+	const seen = [];
+	const answers = [
+		{ ok: true, json: async () => ( { payloadHex: '7b7d' } ) },
+		{ ok: false, json: async () => ( { code: 'cardano_wallet_login_throttled' } ) },
+	];
+	const request = login.publicClient( async ( url, options ) => {
+		seen.push( { url, options } );
+		return answers.shift();
+	}, 'https://example.com/wp-json/cardano-wallet-login/v1' );
+	const challenge = { path: '/challenge', method: 'POST', data: { action: 'login' } };
+
+	assert.deepEqual( await request( challenge ), { payloadHex: '7b7d' } );
+	assert.equal( seen[ 0 ].url, 'https://example.com/wp-json/cardano-wallet-login/v1/challenge' );
+	assert.deepEqual( seen[ 0 ].options.headers, { 'Content-Type': 'application/json' } );
+	assert.equal( seen[ 0 ].options.body, '{"action":"login"}' );
+	await assert.rejects( request( challenge ), ( error ) => 'cardano_wallet_login_throttled' === error.code );
+} );
+
+/**
+ * A page double with one container.
+ *
+ * @param {string} action "login" or "link".
+ * @return {object} { root, container, timers, fetched, apiFetched }.
+ */
+function fakePage( action ) {
+	const element = ( tag ) => ( {
+		tag,
+		children: [],
+		dataset: {},
+		listeners: {},
+		setAttribute() {},
+		appendChild( child ) {
+			this.children.push( child );
+		},
+		addEventListener( type, listener ) {
+			this.listeners[ type ] = listener;
+		},
+	} );
+	const container = element( 'div' );
+	const timers = [];
+	const fetched = [];
+	const apiFetched = [];
+
+	container.dataset.action = action;
+
+	const root = {
+		cardanoWalletLoginConfig: { namespace: 'cwl/v1', restUrl: 'https://example.com/wp-json/cwl/v1', network: 0 },
+		cardano: {},
+		document: {
+			readyState: 'complete',
+			createElement: element,
+			createTextNode: ( text ) => ( { text } ),
+			querySelectorAll: ( selector ) => ( selector.includes( 'data-action' ) ? [ container ] : [] ),
+		},
+		fetch: async ( url ) => {
+			fetched.push( url );
+			return { ok: false, json: async () => ( { code: 'x' } ) };
+		},
+		location: {},
+		setTimeout: ( callback ) => timers.push( callback ),
+		wp: {
+			apiFetch: async ( options ) => {
+				apiFetched.push( options.path );
+				throw { code: 'x' };
+			},
+			i18n: { __: ( text ) => text, sprintf: ( text, value ) => text.replace( '%s', value ) },
+		},
+	};
+
+	return { root, container, timers, fetched, apiFetched };
+}
+
+test( 'boot adds a button for a wallet that is injected late', () => {
+	const { root, container, timers } = fakePage( 'login' );
+	const labels = () => container.children[ 0 ].children.map( ( button ) => button.children.at( -1 ).text );
+
+	root.cardano.eternl = fakeWallet( { name: 'Eternl' } ).wallet;
+	login.boot( root );
+	assert.deepEqual( labels(), [ 'Log in with Eternl' ] );
+	assert.equal( container.hidden, false );
+
+	root.cardano.lace = fakeWallet( { name: 'Lace' } ).wallet;
+	while ( timers.length > 0 ) {
+		timers.shift()();
+	}
+
+	assert.deepEqual( labels(), [ 'Log in with Eternl', 'Log in with Lace' ] );
+	assert.equal( container.children.length, 2 );
+} );
+
+test( 'login requests go without the nonce, link requests through apiFetch', async () => {
+	for ( const action of [ 'login', 'link' ] ) {
+		const { root, container, fetched, apiFetched } = fakePage( action );
+
+		root.cardano.lace = fakeWallet().wallet;
+		login.boot( root );
+
+		const button = container.children[ 0 ].children[ 0 ];
+
+		await button.listeners.click();
+		assert.equal( button.disabled, false );
+		assert.deepEqual( fetched, 'login' === action ? [ 'https://example.com/wp-json/cwl/v1/challenge' ] : [] );
+		assert.deepEqual( apiFetched, 'link' === action ? [ '/cwl/v1/challenge' ] : [] );
+	}
+} );
+
+test( 'boot says so on the profile when no wallet appears', () => {
+	const { root, container, timers } = fakePage( 'link' );
+
+	login.boot( root );
+	while ( timers.length > 0 ) {
+		timers.shift()();
+	}
+
+	assert.deepEqual( container.children.map( ( child ) => child.textContent ), [ 'No Cardano wallet found in this browser.' ] );
 } );

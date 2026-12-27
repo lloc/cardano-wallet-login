@@ -75,6 +75,12 @@ final class SettingsPageTest extends TestCase {
 		$this->assertSame( array(), self::page()->sanitize_roles( 'administrator' ) );
 	}
 
+	public function test_sanitize_roles_keeps_stored_roles_of_other_sites(): void {
+		Functions\when( 'get_site_option' )->justReturn( array( 'shop_manager' ) );
+
+		$this->assertSame( array( 'shop_manager' ), self::page()->sanitize_roles( array( 'shop_manager', 'ghost' ) ) );
+	}
+
 	public function test_save_network_checks_nonce_saves_and_redirects(): void {
 		$_POST[ Plugin::OPTION_NETWORK ] = '0';
 		$_POST[ RolePolicy::OPTION ]     = array( 'administrator', 'ghost' );
@@ -144,9 +150,11 @@ final class SettingsPageTest extends TestCase {
 		Functions\when( 'get_site_option' )->alias(
 			static fn ( string $name, $fallback = false ) => array(
 				Plugin::OPTION_NETWORK => 0,
-				RolePolicy::OPTION     => array( 'editor' ),
+				RolePolicy::OPTION     => array( 'editor', 'shop_manager' ),
 			)[ $name ] ?? $fallback
 		);
+		// Roles added by code must not end up in the option.
+		\Brain\Monkey\Filters\expectApplied( 'cardano_wallet_login_excluded_roles' )->never();
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'esc_attr' )->returnArg();
@@ -164,6 +172,7 @@ final class SettingsPageTest extends TestCase {
 		$this->assertStringContainsString( 'action="/wp-admin/network/edit.php?action=cardano_wallet_login_settings"', $html );
 		$this->assertStringContainsString( 'value="0" checked', $html );
 		$this->assertStringContainsString( 'value="editor" checked', $html );
+		$this->assertStringContainsString( 'value="shop_manager" checked', $html );
 		$this->assertStringNotContainsString( 'value="administrator" checked', $html );
 	}
 }

@@ -5,9 +5,9 @@ Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
 [`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
 no chain access, no third-party API, no password.
 
-Status: **in development**. Server side, login buttons, profile screen,
-settings, rate limit and privacy tools work. Translations, a block, a
-shortcode and a second factor follow.
+Status: **in development**. Login buttons, block, WooCommerce login form,
+profile screen, settings, rate limit, privacy tools and translations work. A
+second factor follows.
 
 ## How it works
 
@@ -70,7 +70,8 @@ account to the wallet's holdings and history. Mention this in your privacy
 policy. The plugin sends no data to third parties.
 
 The linked stake addresses appear in *Tools → Export Personal Data*, and
-*Tools → Erase Personal Data* unlinks them.
+*Tools → Erase Personal Data* unlinks them. Deleting the plugin removes all
+linked addresses and the settings.
 
 ## Settings
 
@@ -81,7 +82,9 @@ The linked stake addresses appear in *Tools → Export Personal Data*, and
 
 Both are set under *Network Admin → Settings → Cardano Wallet Login* on a
 multisite, and under *Settings → Cardano Wallet Login* on a single site. On a
-multisite the role list comes from the main site. With WP-CLI:
+multisite the role list comes from the main site, plus roles already stored,
+and a user is excluded if they have such a role on any site of the network,
+because the login is valid on all of them. With WP-CLI:
 `wp site option update cardano_wallet_login_excluded_roles '["administrator"]' --format=json`
 (`wp option update ...` on a single site).
 
@@ -123,7 +126,8 @@ precedence, as usual in WordPress.
 - `dev` is where work happens. After the checks pass, CI builds the
   installable plugin (production dependencies, without the files in
   `.distignore`) and force-pushes it to `main`. Do not commit to `main`.
-- A tag `v*` builds `cardano-wallet-login.zip` and attaches it to a GitHub
+- A tag `v*` runs the checks, compares the tag with the version in the plugin
+  header and in `Plugin::VERSION`, builds `cardano-wallet-login.zip` and attaches it to a GitHub
   Release.
 
 ## License

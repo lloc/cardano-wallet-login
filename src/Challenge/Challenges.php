@@ -74,24 +74,25 @@ class Challenges {
 	/**
 	 * Counts a challenge request of a client and says if it is over the limit.
 	 * Each challenge is a stored row, so anonymous clients must not issue
-	 * them without bound.
+	 * them without bound. The count starts again with every clock minute.
 	 *
 	 * shortcut: keyed by REMOTE_ADDR, so behind a proxy all visitors share one
 	 * limit (raise it with the filter) and IPv6 clients can rotate addresses;
 	 * move to a /64 or proxy-aware key when that shows up in the logs.
 	 *
 	 * @param string $client Client IP address.
+	 * @param int    $now    Current Unix time.
 	 *
 	 * @return bool True if the client asked too often.
 	 */
-	public function throttled( string $client ): bool {
+	public function throttled( string $client, int $now ): bool {
 		$limit = Value::int( apply_filters( 'cardano_wallet_login_rate_limit', self::RATE_LIMIT, $client ), self::RATE_LIMIT );
 
 		if ( $limit < 1 ) {
 			return false;
 		}
 
-		$key   = self::RATE_PREFIX . hash( 'sha256', $client );
+		$key   = self::RATE_PREFIX . intdiv( $now, self::RATE_WINDOW ) . '_' . hash( 'sha256', $client );
 		$count = Value::int( get_transient( $key ) );
 
 		if ( $count >= $limit ) {
@@ -122,9 +123,9 @@ class Challenges {
 		}
 
 		$stored = get_transient( $key );
-		delete_transient( $key );
 
-		if ( ! is_array( $stored ) ) {
+		// Without one, only the request that deletes the row wins.
+		if ( ! delete_transient( $key ) || ! is_array( $stored ) ) {
 			return false;
 		}
 

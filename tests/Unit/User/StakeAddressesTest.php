@@ -45,8 +45,22 @@ final class StakeAddressesTest extends TestCase {
 		$this->assertNull( $addresses->find_user( self::STAKE ) );
 	}
 
+	public function test_find_user_accepts_a_duplicate_row_of_one_user(): void {
+		Functions\when( 'get_users' )->justReturn( array( '5', '5' ) );
+
+		$this->assertSame( 5, ( new StakeAddresses() )->find_user( self::STAKE ) );
+	}
+
+	public function test_link_steps_back_if_another_user_was_faster(): void {
+		Functions\expect( 'get_users' )->twice()->andReturn( array(), array( 5, 6 ) );
+		Functions\expect( 'add_user_meta' )->once()->andReturn( 99 );
+		Functions\expect( 'delete_user_meta' )->once()->with( 5, StakeAddresses::META_KEY, self::STAKE )->andReturn( true );
+
+		$this->assertFalse( ( new StakeAddresses() )->link( 5, self::STAKE ) );
+	}
+
 	public function test_link_adds_meta_for_a_new_address(): void {
-		Functions\when( 'get_users' )->justReturn( array() );
+		Functions\expect( 'get_users' )->twice()->andReturn( array(), array( 5 ) );
 		Functions\expect( 'add_user_meta' )->once()->with( 5, StakeAddresses::META_KEY, self::STAKE )->andReturn( 99 );
 
 		$this->assertTrue( ( new StakeAddresses() )->link( 5, self::STAKE ) );

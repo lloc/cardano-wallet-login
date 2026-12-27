@@ -47,6 +47,26 @@ if ( ! class_exists( 'WP_User' ) ) {
 		 * @var string[]
 		 */
 		public $roles = array();
+
+		/**
+		 * Roles by site ID, for users loaded for a site.
+		 *
+		 * @var array<int, string[]>
+		 */
+		public static $site_roles = array();
+
+		/**
+		 * Same signature as in WordPress.
+		 *
+		 * @param int    $id      User ID.
+		 * @param string $name    Login name.
+		 * @param int    $site_id Site ID.
+		 */
+		public function __construct( $id = 0, $name = '', $site_id = 0 ) {
+			$this->ID         = $id;
+			$this->user_login = $name;
+			$this->roles      = self::$site_roles[ $site_id ] ?? array();
+		}
 	}
 	// phpcs:enable
 }

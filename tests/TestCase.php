@@ -62,9 +62,10 @@ abstract class TestCase extends PHPUnitTestCase {
 		);
 		Functions\when( 'delete_transient' )->alias(
 			function ( string $key ): bool {
+				$existed = isset( $this->transients[ $key ] );
 				unset( $this->transients[ $key ] );
 
-				return true;
+				return $existed;
 			}
 		);
 		Functions\when( 'wp_cache_add' )->alias(

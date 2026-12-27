@@ -74,11 +74,12 @@ class Assets {
 	 *
 	 * @param string $redirect_to Page to open after a login, may be empty.
 	 *
-	 * @return array{namespace: string, network: int, redirectTo: string}
+	 * @return array{namespace: string, restUrl: string, network: int, redirectTo: string}
 	 */
 	public function config( string $redirect_to = '' ): array {
 		return array(
 			'namespace'  => Routes::NAMESPACE,
+			'restUrl'    => rest_url( Routes::NAMESPACE ),
 			'network'    => $this->network,
 			'redirectTo' => $redirect_to,
 		);

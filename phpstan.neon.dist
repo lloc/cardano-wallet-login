@@ -6,3 +6,4 @@ parameters:
 	paths:
 		- src
 		- cardano-wallet-login.php
+		- uninstall.php

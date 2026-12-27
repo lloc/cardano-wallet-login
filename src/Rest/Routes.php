@@ -151,7 +151,7 @@ class Routes {
 	public function challenge( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$client = sanitize_text_field( wp_unslash( Value::string( $_SERVER['REMOTE_ADDR'] ?? '' ) ) );
 
-		if ( $this->challenges->throttled( $client ) ) {
+		if ( $this->challenges->throttled( $client, time() ) ) {
 			return new WP_Error(
 				'cardano_wallet_login_throttled',
 				__( 'Too many attempts. Wait a minute and try again.', 'cardano-wallet-login' ),

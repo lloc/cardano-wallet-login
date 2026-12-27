@@ -22,6 +22,7 @@ final class AssetsTest extends TestCase {
 		$inline = '';
 
 		Functions\when( 'wp_script_is' )->justReturn( false );
+		Functions\when( 'rest_url' )->alias( static fn ( string $path ): string => 'https://example.com/wp-json/' . $path );
 		Functions\when( 'plugins_url' )->alias( static fn ( string $path ): string => 'https://example.com/wp-content/plugins/cwl/' . $path );
 		Functions\expect( 'wp_enqueue_style' )->once()->with( Assets::HANDLE, 'https://example.com/wp-content/plugins/cwl/assets/css/wallet-login.css', array(), '0.1.0' );
 		Functions\expect( 'wp_enqueue_script' )
@@ -48,7 +49,7 @@ final class AssetsTest extends TestCase {
 		( new Assets( '/plugins/cwl/cardano-wallet-login.php', '0.1.0', 0 ) )->enqueue( '/wp-admin/edit.php' );
 
 		$this->assertSame(
-			'before window.cardanoWalletLoginConfig = {"namespace":"cardano-wallet-login\/v1","network":0,"redirectTo":"\/wp-admin\/edit.php"};',
+			'before window.cardanoWalletLoginConfig = {"namespace":"cardano-wallet-login\/v1","restUrl":"https:\/\/example.com\/wp-json\/cardano-wallet-login\/v1","network":0,"redirectTo":"\/wp-admin\/edit.php"};',
 			$inline
 		);
 	}
