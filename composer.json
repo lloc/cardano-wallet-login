@@ -18,7 +18,7 @@
     "require": {
         "php": ">=8.3",
         "ext-sodium": "*",
-        "lloc/cardano-signature-verifier": "^0.1"
+        "lloc/cardano-signature-verifier": "^0.2"
     },
     "require-dev": {
         "brain/monkey": "^2.6",
