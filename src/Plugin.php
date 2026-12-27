@@ -19,6 +19,7 @@ use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
 use lloc\CardanoWalletLogin\Privacy\PersonalData;
 use lloc\CardanoWalletLogin\Rest\BrowserCookie;
 use lloc\CardanoWalletLogin\Rest\Routes;
+use lloc\CardanoWalletLogin\Support\Translations;
 use lloc\CardanoWalletLogin\Support\Value;
 use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\Ui\LoginForm;
@@ -67,6 +68,7 @@ class Plugin {
 
 		return new self(
 			self::routes( $network, $addresses, $roles ),
+			new Translations( $plugin_file ),
 			new LoginForm( $assets ),
 			new ProfileSection( $assets, $addresses, $roles ),
 			new PersonalData( $addresses ),

@@ -93,11 +93,20 @@ composer install
 composer qa          # phpcs + phpstan + phpunit
 composer test:js     # node --test, no npm packages needed
 composer build       # cardano-wallet-login.zip, after composer install --no-dev
+composer i18n        # .pot, update .po, compile .mo and the script's .json
 npx wp-env start
 ```
 
 Specification: [`docs/specs/wallet-login.md`](https://github.com/lloc/cardano-signature-verifier/blob/main/docs/specs/wallet-login.md)
 in the verifier repository.
+
+## Translations
+
+German (`de_DE`) and Italian (`it_IT`) ship in `languages/`, with the `.mo`
+files for PHP and a `.json` file per locale for the script. After changing
+strings, run `composer i18n`, translate the new entries in the `.po` files,
+and run `composer i18n` again. Translations from wp-content/languages take
+precedence, as usual in WordPress.
 
 ## Branches and releases
 

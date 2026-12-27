@@ -15,6 +15,7 @@ wallet. The server verifies the signature with
 composer install
 composer qa                 # phpcs + phpstan + phpunit
 composer test:js            # node --test for assets/js
+composer i18n               # .pot, .po, .mo, .json (lloc/composer-i18n-scripts)
 npx wp-env start
 ```
 
@@ -28,7 +29,9 @@ npx wp-env start
 - Never trust an address from the client. The identity is the stake address
   from the verified signature.
 - Clients get one generic error; reasons go to `cardano_wallet_login_failed`.
-- Strings in the `cardano-wallet-login` text domain.
+- Strings in the `cardano-wallet-login` text domain. German uses "du" (as WordPress
+  de_DE), Italian uses "tu". New strings: run `composer i18n` and translate them.
+- A `translators:` comment directly before every string with a placeholder.
 - Front end: plain script in `assets/js`, no build step, no npm packages.
   Keep it testable in Node (`module.exports` branch) and test it in `tests/js`.
 

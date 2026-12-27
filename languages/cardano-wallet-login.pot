@@ -1,0 +1,178 @@
+# Copyright (C) 2026 Dennis Ploetner
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cardano Wallet Login 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/lloc/cardano-wallet-login/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-27T12:16:13+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: cardano-wallet-login\n"
+
+#. Plugin Name of the plugin
+#: cardano-wallet-login.php:3
+#: src/Admin/SettingsPage.php:54
+#: src/Admin/SettingsPage.php:55
+#: src/Admin/SettingsPage.php:70
+#: src/Admin/SettingsPage.php:71
+#: src/Admin/SettingsPage.php:173
+#: src/Privacy/PersonalData.php:61
+#: src/Privacy/PersonalData.php:73
+#: src/Privacy/PersonalData.php:89
+msgid "Cardano Wallet Login"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: cardano-wallet-login.php:4
+msgid "https://github.com/lloc/cardano-wallet-login"
+msgstr ""
+
+#. Description of the plugin
+#: cardano-wallet-login.php:5
+msgid "Log in to WordPress with a Cardano wallet (CIP-30). The signature is verified on your server: no chain access, no third-party service."
+msgstr ""
+
+#. Author of the plugin
+#: cardano-wallet-login.php:9
+msgid "Dennis Ploetner"
+msgstr ""
+
+#. Author URI of the plugin
+#: cardano-wallet-login.php:10
+msgid "https://ploetner.io"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:112
+msgid "Sorry, you are not allowed to manage options for this network."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:177
+msgid "Settings saved."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:190
+msgid "Cardano network"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:200
+msgid "Wallets must use the same network. Stake addresses differ between networks, so a wallet linked on one network does not log in on the other."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:203
+msgid "Roles without wallet login"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:213
+msgid "Users with one of these roles keep logging in with their password and cannot link a wallet. Excluding Administrator also excludes super admins."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:246
+msgid "Mainnet"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:247
+msgid "Testnet (preprod, preview)"
+msgstr ""
+
+#. translators: %s: site host name
+#: src/Challenge/Challenges.php:162
+#, php-format
+msgid "Connect this wallet to your account on %s"
+msgstr ""
+
+#. translators: %s: site host name
+#: src/Challenge/Challenges.php:164
+#, php-format
+msgid "Log in to %s"
+msgstr ""
+
+#: src/Privacy/PersonalData.php:56
+msgid "Suggested text for sites where users can log in with a Cardano wallet."
+msgstr ""
+
+#: src/Privacy/PersonalData.php:57
+msgid "If you link a Cardano wallet to your account, we store its stake address with your account so you can log in with the wallet. A stake address is public on the Cardano blockchain: anyone who knows it can see the wallet's holdings and transactions. Linking it to your account connects that information to you."
+msgstr ""
+
+#: src/Privacy/PersonalData.php:58
+msgid "The signature is verified on this server. No data is sent to third parties. You can remove a linked wallet in your profile at any time, and it is included when you request an export or erasure of your personal data."
+msgstr ""
+
+#: src/Privacy/PersonalData.php:111
+#: src/Ui/ProfileSection.php:77
+msgid "Cardano wallets"
+msgstr ""
+
+#: src/Privacy/PersonalData.php:112
+msgid "Stake addresses linked for wallet login. They are public on the Cardano blockchain."
+msgstr ""
+
+#: src/Privacy/PersonalData.php:116
+msgid "Stake address"
+msgstr ""
+
+#: src/Rest/Routes.php:157
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: src/Rest/Routes.php:293
+#: assets/js/wallet-login.js:160
+msgid "The wallet login failed."
+msgstr ""
+
+#: src/Ui/LoginForm.php:59
+msgid "or"
+msgstr ""
+
+#: src/Ui/ProfileSection.php:79
+msgid "Linked stake addresses"
+msgstr ""
+
+#: src/Ui/ProfileSection.php:89
+msgid "Remove"
+msgstr ""
+
+#: src/Ui/ProfileSection.php:95
+msgid "No wallet linked yet."
+msgstr ""
+
+#: src/Ui/ProfileSection.php:100
+msgid "Wallet login is not available for your role on this site."
+msgstr ""
+
+#: assets/js/wallet-login.js:151
+msgid "Your wallet is connected to a different Cardano network than this site."
+msgstr ""
+
+#: assets/js/wallet-login.js:153
+msgid "Your wallet has no stake address. Delegate or register a stake key, then try again."
+msgstr ""
+
+#. translators: %s: wallet name, for example Lace.
+#: assets/js/wallet-login.js:226
+#, js-format
+msgid "Log in with %s"
+msgstr ""
+
+#. translators: %s: wallet name, for example Lace.
+#: assets/js/wallet-login.js:231
+#, js-format
+msgid "Connect %s"
+msgstr ""
+
+#: assets/js/wallet-login.js:277
+msgid "Waiting for your wallet…"
+msgstr ""
+
+#: assets/js/wallet-login.js:306
+msgid "No Cardano wallet found in this browser."
+msgstr ""
+
+#: assets/js/wallet-login.js:344
+msgid "Could not remove. Try again"
+msgstr ""
