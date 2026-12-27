@@ -58,6 +58,7 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "phpunit": "phpunit",
         "test:js": "node --test tests/js/*.test.cjs",
+        "build": "bash bin/git-release.sh",
         "qa": [
             "@phpcs",
             "@phpstan",

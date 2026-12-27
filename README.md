@@ -80,11 +80,20 @@ policy. The plugin sends no data to third parties.
 composer install
 composer qa          # phpcs + phpstan + phpunit
 composer test:js     # node --test, no npm packages needed
+composer build       # cardano-wallet-login.zip, after composer install --no-dev
 npx wp-env start
 ```
 
 Specification: [`docs/specs/wallet-login.md`](https://github.com/lloc/cardano-signature-verifier/blob/main/docs/specs/wallet-login.md)
 in the verifier repository.
+
+## Branches and releases
+
+- `dev` is where work happens. After the checks pass, CI builds the
+  installable plugin (production dependencies, without the files in
+  `.distignore`) and force-pushes it to `main`. Do not commit to `main`.
+- A tag `v*` builds `cardano-wallet-login.zip` and attaches it to a GitHub
+  Release.
 
 ## License
 

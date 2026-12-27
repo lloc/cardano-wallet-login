@@ -1,0 +1,49 @@
+name: Release
+
+# Push a version tag (e.g. v0.1.0) to build the installable plugin zip and
+# attach it to a GitHub Release under a fixed name (cardano-wallet-login.zip).
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build zip and publish release asset
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+
+      # The oldest supported PHP, so the installed dependencies run on all versions.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-progress
+
+      - name: Assemble zip
+        run: bash bin/git-release.sh
+
+      - name: Check the zip
+        run: |
+          unzip -l cardano-wallet-login.zip > files.txt
+          for required in cardano-wallet-login.php vendor/autoload.php vendor/lloc/cardano-signature-verifier assets/js/wallet-login.js; do
+            grep -q "cardano-wallet-login/$required" files.txt || { echo "::error::$required is missing"; exit 1; }
+          done
+          for forbidden in tests/ bin/ .github/ vendor/phpunit vendor/brain composer.lock; do
+            ! grep -q "cardano-wallet-login/$forbidden" files.txt || { echo "::error::$forbidden must not be shipped"; exit 1; }
+          done
+
+      - name: Publish release with the zip asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: cardano-wallet-login.zip
+          generate_release_notes: true
