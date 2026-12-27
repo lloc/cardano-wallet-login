@@ -77,7 +77,8 @@ final class ProfileSectionTest extends TestCase {
 		$this->assertStringContainsString( '<code>' . self::STAKE . '</code>', $html );
 		$this->assertStringContainsString( 'data-cardano-unlink="' . self::STAKE . '" data-user="3"', $html );
 		$this->assertStringContainsString( 'data-action="link"', $html );
-		$this->assertStringNotContainsString( 'No wallet linked yet.', $html );
+		// The empty note follows the list directly, so the CSS sibling rule hides it.
+		$this->assertStringContainsString( '</ul><p class="description cardano-wallet-login__empty">', $html );
 	}
 
 	public function test_admin_can_remove_but_not_connect_for_another_user(): void {
@@ -92,7 +93,8 @@ final class ProfileSectionTest extends TestCase {
 	public function test_empty_list_says_so(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
 
-		$this->assertStringContainsString( 'No wallet linked yet.', $this->render( 3, 3, array() ) );
+		// No whitespace inside an empty list, or :empty would not match.
+		$this->assertStringContainsString( '<ul class="cardano-wallet-login__addresses"></ul><p class="description cardano-wallet-login__empty">No wallet linked yet.', $this->render( 3, 3, array() ) );
 	}
 
 	public function test_nothing_without_edit_user(): void {

@@ -145,9 +145,19 @@ class Routes {
 	 *
 	 * @param WP_REST_Request<array<string, mixed>> $request Request.
 	 *
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function challenge( WP_REST_Request $request ): WP_REST_Response {
+	public function challenge( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$client = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		if ( $this->challenges->throttled( $client ) ) {
+			return new WP_Error(
+				'cardano_wallet_login_throttled',
+				__( 'Too many attempts. Wait a minute and try again.', 'cardano-wallet-login' ),
+				array( 'status' => 429 )
+			);
+		}
+
 		$action    = (string) $request->get_param( 'action' );
 		$user_id   = 'link' === $action ? get_current_user_id() : null;
 		$challenge = $this->challenges->issue( $action, self::uri( $action ), $this->cookie->ensure(), $user_id );
@@ -169,18 +179,12 @@ class Routes {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function login( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$browser_id = $this->cookie->current();
-
 		try {
-			if ( null === $browser_id ) {
-				throw new LoginFailed( \lloc\CardanoWalletLogin\Login\Failure::CHALLENGE_INVALID, 'no_cookie' );
-			}
-
 			$user = $this->authenticator->login(
 				(string) $request->get_param( 'signature' ),
 				(string) $request->get_param( 'key' ),
 				self::uri( 'login' ),
-				$browser_id
+				$this->browser_id()
 			);
 		} catch ( LoginFailed $failed ) {
 			return self::error( $failed );
@@ -201,19 +205,13 @@ class Routes {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function link( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$browser_id = $this->cookie->current();
-
 		try {
-			if ( null === $browser_id ) {
-				throw new LoginFailed( \lloc\CardanoWalletLogin\Login\Failure::CHALLENGE_INVALID, 'no_cookie' );
-			}
-
 			$stake_address = $this->authenticator->link(
 				get_current_user_id(),
 				(string) $request->get_param( 'signature' ),
 				(string) $request->get_param( 'key' ),
 				self::uri( 'link' ),
-				$browser_id
+				$this->browser_id()
 			);
 		} catch ( LoginFailed $failed ) {
 			return self::error( $failed );
@@ -251,11 +249,21 @@ class Routes {
 	 * @return string
 	 */
 	public static function redirect( string $requested, WP_User $user ): string {
-		$fallback = admin_url();
+		$fallback = get_dashboard_url( $user->ID );
 		$target   = '' === $requested ? $fallback : wp_validate_redirect( $requested, $fallback );
 		$filtered = apply_filters( 'login_redirect', $target, $requested, $user );
 
 		return wp_validate_redirect( is_string( $filtered ) ? $filtered : $fallback, $fallback );
+	}
+
+	/**
+	 * Browser ID from the pre-session cookie. Without a cookie it is empty,
+	 * which never matches a stored hash, so the challenge is refused.
+	 *
+	 * @return string
+	 */
+	private function browser_id(): string {
+		return $this->cookie->current() ?? '';
 	}
 
 	/**

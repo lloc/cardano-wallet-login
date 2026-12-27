@@ -19,7 +19,11 @@ class Challenges {
 
 	public const TTL = 300;
 
+	public const RATE_LIMIT  = 10;
+	public const RATE_WINDOW = 60;
+
 	private const TRANSIENT_PREFIX = 'cardano_wallet_login_challenge_';
+	private const RATE_PREFIX      = 'cardano_wallet_login_rate_';
 	private const CACHE_GROUP      = 'cardano_wallet_login';
 
 	/**
@@ -63,6 +67,38 @@ class Challenges {
 		);
 
 		return new Challenge( $nonce, (string) wp_json_encode( $payload, JSON_UNESCAPED_SLASHES ) );
+	}
+
+	/**
+	 * Counts a challenge request of a client and says if it is over the limit.
+	 * Each challenge is a stored row, so anonymous clients must not issue
+	 * them without bound.
+	 *
+	 * shortcut: keyed by REMOTE_ADDR, so behind a proxy all visitors share one
+	 * limit (raise it with the filter) and IPv6 clients can rotate addresses;
+	 * move to a /64 or proxy-aware key when that shows up in the logs.
+	 *
+	 * @param string $client Client IP address.
+	 *
+	 * @return bool True if the client asked too often.
+	 */
+	public function throttled( string $client ): bool {
+		$limit = (int) apply_filters( 'cardano_wallet_login_rate_limit', self::RATE_LIMIT, $client );
+
+		if ( $limit < 1 ) {
+			return false;
+		}
+
+		$key   = self::RATE_PREFIX . hash( 'sha256', $client );
+		$count = (int) get_transient( $key );
+
+		if ( $count >= $limit ) {
+			return true;
+		}
+
+		set_transient( $key, $count + 1, self::RATE_WINDOW );
+
+		return false;
 	}
 
 	/**

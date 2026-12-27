@@ -75,6 +75,8 @@ final class WalletAuthenticatorTest extends TestCase {
 			$this->challenges,
 			$this->addresses
 		);
+
+		Functions\when( 'is_multisite' )->justReturn( false );
 	}
 
 	/**
@@ -201,6 +203,20 @@ final class WalletAuthenticatorTest extends TestCase {
 		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
 		Functions\when( 'get_user_by' )->justReturn( self::user( 3 ) );
 		Filters\expectApplied( 'wp_authenticate_user' )->once()->andReturn( null );
+
+		$this->assert_fails(
+			Failure::NOT_ALLOWED,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_refuses_a_spam_user_on_multisite(): void {
+		$signed = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$user   = self::user( 3 );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
+		Functions\when( 'get_user_by' )->justReturn( $user );
+		Functions\when( 'is_multisite' )->justReturn( true );
+		Functions\expect( 'is_user_spammy' )->once()->with( $user )->andReturn( true );
 
 		$this->assert_fails(
 			Failure::NOT_ALLOWED,

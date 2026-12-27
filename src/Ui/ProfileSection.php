@@ -84,9 +84,8 @@ class ProfileSection {
 		}
 		echo '</ul>';
 
-		if ( array() === $addresses ) {
-			echo '<p class="description cardano-wallet-login__empty">' . esc_html__( 'No wallet linked yet.', 'cardano-wallet-login' ) . '</p>';
-		}
+		// Always printed: CSS hides it while the list has items, so it shows after the last removal.
+		echo '<p class="description cardano-wallet-login__empty">' . esc_html__( 'No wallet linked yet.', 'cardano-wallet-login' ) . '</p>';
 
 		if ( $own ) {
 			echo '<div class="cardano-wallet-login" data-action="link"></div>';
