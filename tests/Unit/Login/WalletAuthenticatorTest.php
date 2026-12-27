@@ -237,6 +237,7 @@ final class WalletAuthenticatorTest extends TestCase {
 	}
 
 	public function test_link_stores_the_stake_address(): void {
+		Functions\when( 'get_user_by' )->justReturn( self::user( 9 ) );
 		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
 		$stake  = $this->wallet->reward_address()->to_bech32();
 		$this->addresses->shouldReceive( 'link' )->once()->with( 9, $stake )->andReturn( true );
@@ -246,6 +247,7 @@ final class WalletAuthenticatorTest extends TestCase {
 	}
 
 	public function test_link_with_a_challenge_of_another_user_fails(): void {
+		Functions\when( 'get_user_by' )->justReturn( self::user( 10 ) );
 		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
 
 		$this->assert_fails(
@@ -255,11 +257,40 @@ final class WalletAuthenticatorTest extends TestCase {
 	}
 
 	public function test_link_refuses_a_wallet_of_another_user(): void {
+		Functions\when( 'get_user_by' )->justReturn( self::user( 9 ) );
 		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
 		$this->addresses->shouldReceive( 'link' )->andReturn( false );
 
 		$this->assert_fails(
 			Failure::ALREADY_LINKED,
+			fn () => $this->authenticator->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER )
+		);
+	}
+
+	public function test_login_refuses_an_excluded_role(): void {
+		$signed      = $this->signed_challenge( 'login', self::LOGIN_URI );
+		$user        = self::user( 3 );
+		$user->roles = array( 'administrator' );
+		$this->addresses->shouldReceive( 'find_user' )->andReturn( 3 );
+		Functions\when( 'get_user_by' )->justReturn( $user );
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+
+		$this->assert_fails(
+			Failure::NOT_ALLOWED,
+			fn () => $this->authenticator->login( $signed['signature'], $signed['key'], self::LOGIN_URI, self::BROWSER )
+		);
+	}
+
+	public function test_link_refuses_an_excluded_role_before_redeeming_the_challenge(): void {
+		$user        = self::user( 9 );
+		$user->roles = array( 'administrator' );
+		Functions\when( 'get_user_by' )->justReturn( $user );
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
+		$this->addresses->shouldReceive( 'link' )->never();
+
+		$this->assert_fails(
+			Failure::NOT_ALLOWED,
 			fn () => $this->authenticator->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER )
 		);
 	}

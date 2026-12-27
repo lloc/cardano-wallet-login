@@ -40,6 +40,13 @@ if ( ! class_exists( 'WP_User' ) ) {
 		 * @var string
 		 */
 		public $user_login = '';
+
+		/**
+		 * Roles on the current site.
+		 *
+		 * @var string[]
+		 */
+		public $roles = array();
 	}
 	// phpcs:enable
 }

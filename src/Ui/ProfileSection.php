@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Ui;
 
+use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use WP_User;
 
@@ -24,8 +25,13 @@ class ProfileSection {
 	 *
 	 * @param Assets         $assets    Script and style.
 	 * @param StakeAddresses $addresses Linked stake addresses.
+	 * @param RolePolicy     $roles     Roles excluded from wallet login.
 	 */
-	public function __construct( private Assets $assets, private StakeAddresses $addresses ) {
+	public function __construct(
+		private Assets $assets,
+		private StakeAddresses $addresses,
+		private RolePolicy $roles = new RolePolicy()
+	) {
 	}
 
 	/**
@@ -87,8 +93,10 @@ class ProfileSection {
 		// Always printed: CSS hides it while the list has items, so it shows after the last removal.
 		echo '<p class="description cardano-wallet-login__empty">' . esc_html__( 'No wallet linked yet.', 'cardano-wallet-login' ) . '</p>';
 
-		if ( $own ) {
+		if ( $own && $this->roles->allows( $user ) ) {
 			echo '<div class="cardano-wallet-login" data-action="link"></div>';
+		} elseif ( $own ) {
+			echo '<p class="description">' . esc_html__( 'Wallet login is not available for your role on this site.', 'cardano-wallet-login' ) . '</p>';
 		}
 
 		echo '</td></tr></table>';

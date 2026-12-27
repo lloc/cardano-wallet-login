@@ -58,17 +58,26 @@ A stake address is public on the blockchain. Linking it to an account links the
 account to the wallet's holdings and history. Mention this in your privacy
 policy. The plugin sends no data to third parties.
 
+The linked stake addresses appear in *Tools → Export Personal Data*, and
+*Tools → Erase Personal Data* unlinks them.
+
 ## Settings
 
 | Network option | Default | Meaning |
 | --- | --- | --- |
 | `cardano_wallet_login_network` | `1` | `1` mainnet, `0` testnet (preprod, preview) |
+| `cardano_wallet_login_excluded_roles` | `[]` | Role slugs that may not log in or link a wallet, for example `["administrator"]`. With `administrator`, super admins are excluded too. |
+
+There is no settings screen yet. Use WP-CLI, for example
+`wp site option update cardano_wallet_login_excluded_roles '["administrator"]' --format=json`
+on a multisite, or `wp option update ...` on a single site.
 
 ## Hooks
 
 | Hook | Type | Arguments |
 | --- | --- | --- |
 | `cardano_wallet_login_rate_limit` | filter | `int $limit, string $ip` |
+| `cardano_wallet_login_excluded_roles` | filter | `list<string> $roles` |
 | `cardano_wallet_login_allowed_user` | filter | `bool $allowed, WP_User $user, string $stake_address` |
 | `cardano_wallet_login_linked` | action | `int $user_id, string $stake_address` |
 | `cardano_wallet_login_unlinked` | action | `int $user_id, string $stake_address` |

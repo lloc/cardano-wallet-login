@@ -28,12 +28,14 @@ class WalletAuthenticator {
 	 * @param PayloadValidator           $validator  Checks what was signed.
 	 * @param Challenges                 $challenges Redeems the nonce.
 	 * @param StakeAddresses             $addresses  Stake address to user.
+	 * @param RolePolicy                 $roles      Roles excluded from wallet login.
 	 */
 	public function __construct(
 		private SignatureVerifierInterface $verifier,
 		private PayloadValidator $validator,
 		private Challenges $challenges,
-		private StakeAddresses $addresses
+		private StakeAddresses $addresses,
+		private RolePolicy $roles = new RolePolicy()
 	) {
 	}
 
@@ -63,6 +65,10 @@ class WalletAuthenticator {
 			throw new LoginFailed( Failure::NOT_ALLOWED, 'spam' );
 		}
 
+		if ( ! $this->roles->allows( $user ) ) {
+			throw new LoginFailed( Failure::NOT_ALLOWED, 'role' );
+		}
+
 		// Let plugins that lock or block accounts have their say.
 		$checked = apply_filters( 'wp_authenticate_user', $user, '' );
 		$allowed = apply_filters( 'cardano_wallet_login_allowed_user', $checked instanceof WP_User, $user, $stake_address );
@@ -88,6 +94,12 @@ class WalletAuthenticator {
 	 * @throws LoginFailed When any step fails or another user has the wallet.
 	 */
 	public function link( int $user_id, string $signature, string $key, string $uri, string $browser_id ): string {
+		$user = get_user_by( 'id', $user_id );
+
+		if ( ! $user instanceof WP_User || ! $this->roles->allows( $user ) ) {
+			throw new LoginFailed( Failure::NOT_ALLOWED, 'role' );
+		}
+
 		$stake_address = $this->verified_stake_address( $signature, $key, $uri, 'link', $browser_id, $user_id );
 
 		if ( ! $this->addresses->link( $user_id, $stake_address ) ) {

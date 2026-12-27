@@ -37,13 +37,15 @@ final class ProfileSectionTest extends TestCase {
 	/**
 	 * A user with an ID.
 	 *
-	 * @param int $id User ID.
+	 * @param int          $id    User ID.
+	 * @param list<string> $roles Roles on the current site.
 	 *
 	 * @return WP_User
 	 */
-	private static function user( int $id ): WP_User {
-		$user     = new WP_User();
-		$user->ID = $id;
+	private static function user( int $id, array $roles = array() ): WP_User {
+		$user        = new WP_User();
+		$user->ID    = $id;
+		$user->roles = $roles;
 
 		return $user;
 	}
@@ -54,17 +56,18 @@ final class ProfileSectionTest extends TestCase {
 	 * @param int          $viewer    Current user.
 	 * @param int          $edited    User being edited.
 	 * @param list<string> $addresses Linked addresses.
+	 * @param list<string> $roles     Roles of the edited user.
 	 *
 	 * @return string
 	 */
-	private function render( int $viewer, int $edited, array $addresses ): string {
+	private function render( int $viewer, int $edited, array $addresses, array $roles = array() ): string {
 		Functions\when( 'get_current_user_id' )->justReturn( $viewer );
 
 		$store = Mockery::mock( StakeAddresses::class );
 		$store->allows( 'of_user' )->with( $edited )->andReturn( $addresses );
 
 		ob_start();
-		( new ProfileSection( Mockery::mock( Assets::class ), $store ) )->render( self::user( $edited ) );
+		( new ProfileSection( Mockery::mock( Assets::class ), $store ) )->render( self::user( $edited, $roles ) );
 
 		return (string) ob_get_clean();
 	}
@@ -111,5 +114,16 @@ final class ProfileSectionTest extends TestCase {
 		$section->enqueue( 'profile.php' );
 		$section->enqueue( 'user-edit.php' );
 		$section->enqueue( 'index.php' );
+	}
+
+	public function test_excluded_role_sees_a_note_instead_of_connect(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'is_multisite' )->justReturn( false );
+		Functions\when( 'get_site_option' )->justReturn( array( 'subscriber' ) );
+
+		$html = $this->render( 3, 3, array(), array( 'subscriber' ) );
+
+		$this->assertStringNotContainsString( 'data-action="link"', $html );
+		$this->assertStringContainsString( 'not available for your role', $html );
 	}
 }
