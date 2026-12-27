@@ -22,6 +22,7 @@ use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use WP_User;
@@ -164,11 +165,25 @@ final class IntegrationTest extends TestCase {
 		$this->assertFalse( $this->integration()->validate( self::user( 3 ), 'aa', 'bb' ) );
 	}
 
-	public function test_validate_refuses_input_that_is_not_hex(): void {
+	/**
+	 * @param string $signature Submitted signature.
+	 * @param string $key       Submitted key.
+	 */
+	#[DataProvider( 'not_hex_provider' )]
+	public function test_validate_refuses_input_that_is_not_hex( string $signature, string $key ): void {
 		$this->authenticator->expects( 'second_factor' )->never();
 
-		$this->assertFalse( $this->integration()->validate( self::user( 3 ), '', 'bb' ) );
-		$this->assertFalse( $this->integration()->validate( self::user( 3 ), 'zz', 'bb' ) );
-		$this->assertFalse( $this->integration()->validate( self::user( 3 ), 'aa', str_repeat( 'b', 514 ) ) );
+		$this->assertFalse( $this->integration()->validate( self::user( 3 ), $signature, $key ) );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function not_hex_provider(): array {
+		return array(
+			'empty signature'   => array( '', 'bb' ),
+			'signature not hex' => array( 'zz', 'bb' ),
+			'key too long'      => array( 'aa', str_repeat( 'b', 514 ) ),
+		);
 	}
 }

@@ -23,6 +23,7 @@ use lloc\CardanoWalletLogin\Tests\TestCase;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use WP_Error;
 use WP_REST_Request;
 use WP_User;
@@ -221,16 +222,24 @@ final class RoutesTest extends TestCase {
 		$this->assertSame( array( 'unlinked' => false ), $this->routes()->unlink( self::unlink_request( 7 ) )->get_data() );
 	}
 
-	public function test_redirect_defaults_to_the_dashboard(): void {
-		$this->assertSame( 'https://example.com/wp-admin/', Routes::redirect( '', new WP_User() ) );
+	/**
+	 * @param string $expected  Expected URL.
+	 * @param string $requested Requested redirect.
+	 */
+	#[DataProvider( 'redirect_provider' )]
+	public function test_redirect_keeps_only_local_targets( string $expected, string $requested ): void {
+		$this->assertSame( $expected, Routes::redirect( $requested, new WP_User() ) );
 	}
 
-	public function test_redirect_keeps_a_local_target(): void {
-		$this->assertSame( 'https://example.com/shop/', Routes::redirect( 'https://example.com/shop/', new WP_User() ) );
-	}
-
-	public function test_redirect_drops_a_foreign_target(): void {
-		$this->assertSame( 'https://example.com/wp-admin/', Routes::redirect( 'https://evil.example/', new WP_User() ) );
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function redirect_provider(): array {
+		return array(
+			'no target'      => array( 'https://example.com/wp-admin/', '' ),
+			'local target'   => array( 'https://example.com/shop/', 'https://example.com/shop/' ),
+			'foreign target' => array( 'https://example.com/wp-admin/', 'https://evil.example/' ),
+		);
 	}
 
 	public function test_redirect_applies_login_redirect_and_checks_its_result(): void {

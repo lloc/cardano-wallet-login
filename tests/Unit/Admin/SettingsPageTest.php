@@ -15,6 +15,7 @@ use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\Plugin;
 use lloc\CardanoWalletLogin\Tests\Support\TestableSettingsPage;
 use lloc\CardanoWalletLogin\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Network and excluded roles.
@@ -59,12 +60,26 @@ final class SettingsPageTest extends TestCase {
 		$this->assertNotFalse( has_action( 'admin_init', array( $page, 'register_settings' ) ) );
 	}
 
-	public function test_sanitize_network_accepts_testnet_and_defaults_to_mainnet(): void {
-		$this->assertSame( 0, SettingsPage::sanitize_network( '0' ) );
-		$this->assertSame( 1, SettingsPage::sanitize_network( '1' ) );
-		$this->assertSame( 1, SettingsPage::sanitize_network( '7' ) );
-		$this->assertSame( 1, SettingsPage::sanitize_network( null ) );
-		$this->assertSame( 1, SettingsPage::sanitize_network( array( 0 ) ) );
+	/**
+	 * @param int   $expected Expected network ID.
+	 * @param mixed $value    Submitted value.
+	 */
+	#[DataProvider( 'network_provider' )]
+	public function test_sanitize_network_accepts_testnet_and_defaults_to_mainnet( int $expected, mixed $value ): void {
+		$this->assertSame( $expected, SettingsPage::sanitize_network( $value ) );
+	}
+
+	/**
+	 * @return array<string, array{int, mixed}>
+	 */
+	public static function network_provider(): array {
+		return array(
+			'testnet'         => array( 0, '0' ),
+			'mainnet'         => array( 1, '1' ),
+			'unknown network' => array( 1, '7' ),
+			'null'            => array( 1, null ),
+			'array'           => array( 1, array( 0 ) ),
+		);
 	}
 
 	public function test_sanitize_roles_keeps_known_slugs_once(): void {
