@@ -5,6 +5,9 @@
 /.github
 /.idea
 /.phpunit.cache
+/.dist
+/bin
+/cardano-wallet-login/
 /tests
 README.md
 CLAUDE.md

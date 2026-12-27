@@ -3,3 +3,5 @@
 /.phpunit.cache/
 /vendor/
 cardano-wallet-login.zip
+/.dist/
+/cardano-wallet-login/
