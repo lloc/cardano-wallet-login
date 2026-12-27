@@ -9,9 +9,11 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin;
 
-use lloc\CardanoSignatureVerifier\Address\Address;
+use lloc\CardanoAddress\Address;
 use lloc\CardanoSignatureVerifier\Infrastructure\NativeVerifier;
+use lloc\CardanoSignatureVerifier\SignatureVerifierInterface;
 use lloc\CardanoWalletLogin\Admin\SettingsPage;
+use lloc\CardanoWalletLogin\Cli\VerifyCommand;
 use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Integrations\WooCommerce;
 use lloc\CardanoWalletLogin\Login\PayloadValidator;
@@ -69,7 +71,8 @@ class Plugin {
 		$roles         = new RolePolicy();
 		$assets        = new Assets( $plugin_file, self::VERSION, $network );
 		$challenges    = new Challenges( $network );
-		$authenticator = self::authenticator( $network, $challenges, $addresses, $roles );
+		$verifier      = new NativeVerifier( $network );
+		$authenticator = self::authenticator( $verifier, $network, $challenges, $addresses, $roles );
 
 		return new self(
 			new Routes( $challenges, $authenticator, new BrowserCookie(), $addresses ),
@@ -80,7 +83,8 @@ class Plugin {
 			new ProfileSection( $assets, $addresses, $roles ),
 			new PersonalData( $addresses ),
 			new SettingsPage(),
-			new Integration( $challenges, $authenticator, $addresses, $assets )
+			new Integration( $challenges, $authenticator, $addresses, $assets ),
+			new VerifyCommand( $verifier )
 		);
 	}
 
@@ -111,16 +115,17 @@ class Plugin {
 	/**
 	 * Login flow: signature, payload, challenge, user.
 	 *
-	 * @param int            $network    Network the site accepts.
-	 * @param Challenges     $challenges Challenge store.
-	 * @param StakeAddresses $addresses  Linked stake addresses.
-	 * @param RolePolicy     $roles      Roles excluded from wallet login.
+	 * @param SignatureVerifierInterface $verifier   Signature verifier.
+	 * @param int                        $network    Network the site accepts.
+	 * @param Challenges                 $challenges Challenge store.
+	 * @param StakeAddresses             $addresses  Linked stake addresses.
+	 * @param RolePolicy                 $roles      Roles excluded from wallet login.
 	 *
 	 * @return WalletAuthenticator
 	 */
-	private static function authenticator( int $network, Challenges $challenges, StakeAddresses $addresses, RolePolicy $roles ): WalletAuthenticator {
+	private static function authenticator( SignatureVerifierInterface $verifier, int $network, Challenges $challenges, StakeAddresses $addresses, RolePolicy $roles ): WalletAuthenticator {
 		return new WalletAuthenticator(
-			new NativeVerifier( $network ),
+			$verifier,
 			new PayloadValidator( Challenges::domain(), $network ),
 			$challenges,
 			$addresses,

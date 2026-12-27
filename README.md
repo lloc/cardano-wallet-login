@@ -3,7 +3,8 @@
 Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
 (CIP-30 `signData`), and your server verifies the signature itself with
 [`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
-no chain access, no third-party API, no password.
+and [`lloc/cardano-address`](https://github.com/lloc/cardano-address): no chain
+access, no third-party API, no password.
 
 Status: **in development**. Login buttons, block, WooCommerce login form,
 profile screen, settings, rate limit, privacy tools and translations work. A
@@ -94,6 +95,19 @@ and a user is excluded if they have such a role on any site of the network,
 because the login is valid on all of them. With WP-CLI:
 `wp site option update cardano_wallet_login_excluded_roles '["administrator"]' --format=json`
 (`wp option update ...` on a single site).
+
+## WP-CLI
+
+`wp cardano-wallet-login verify` checks a signature with the same verifier and
+network as the login, for example a `DataSignature` copied from the browser:
+
+```bash
+wp cardano-wallet-login verify <signature> <key> [--address=<address>] [--message=<message>]
+```
+
+It prints warnings, the stake address if the wallet signed with its reward
+address, and the signer. Without `--message` any payload is accepted, so the
+result says nothing about a login challenge.
 
 ## Hooks
 

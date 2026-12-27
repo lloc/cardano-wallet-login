@@ -6,7 +6,9 @@ Guidance for coding agents in this repository.
 
 `cardano-wallet-login` lets users log in to WordPress with a CIP-30 Cardano
 wallet. The server verifies the signature with
-`lloc/cardano-signature-verifier` (native verifier, no chain access). Namespace
+`lloc/cardano-signature-verifier` (native verifier, no chain access); addresses
+come from `lloc/cardano-address`. Both libraries are free of WordPress: every
+WordPress adapter (such as the WP-CLI command) lives here. Namespace
 `lloc\CardanoWalletLogin\`, code in `src/`.
 
 ## Commands

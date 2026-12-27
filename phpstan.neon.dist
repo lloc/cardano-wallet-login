@@ -5,6 +5,7 @@ parameters:
 	level: 10
 	scanFiles:
 		- tests/phpstan/two-factor.php
+		- tests/phpstan/wp-cli.php
 	paths:
 		- src
 		- cardano-wallet-login.php
