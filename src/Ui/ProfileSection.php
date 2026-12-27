@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Ui;
 
+use lloc\CardanoWalletLogin\Hookable;
 use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use WP_User;
@@ -18,7 +19,7 @@ use WP_User;
  * the script adds one "Connect" button per wallet: a wallet can only be linked
  * by the user who signs with it.
  */
-class ProfileSection {
+class ProfileSection implements Hookable {
 
 	/**
 	 * Constructor.

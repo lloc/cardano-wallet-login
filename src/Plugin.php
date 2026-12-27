@@ -11,6 +11,7 @@ namespace lloc\CardanoWalletLogin;
 
 use lloc\CardanoSignatureVerifier\Address\Address;
 use lloc\CardanoSignatureVerifier\Infrastructure\NativeVerifier;
+use lloc\CardanoWalletLogin\Admin\SettingsPage;
 use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Login\PayloadValidator;
 use lloc\CardanoWalletLogin\Login\RolePolicy;
@@ -25,7 +26,8 @@ use lloc\CardanoWalletLogin\Ui\ProfileSection;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 
 /**
- * Wires the components to WordPress.
+ * Composition root: builds the components and hooks them into WordPress.
+ * One factory method per area keeps create() short (docs/specs/decisions.md, 5).
  */
 class Plugin {
 
@@ -34,19 +36,20 @@ class Plugin {
 	public const VERSION = '0.1.0';
 
 	/**
+	 * Components with their own hooks.
+	 *
+	 * @var list<Hookable>
+	 */
+	private array $parts;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Routes         $routes  REST routes.
-	 * @param LoginForm      $login   Buttons on wp-login.php.
-	 * @param ProfileSection $profile Wallets on the profile screen.
-	 * @param PersonalData   $privacy Exporter and eraser.
+	 * @param Routes   $routes   REST routes, registered on rest_api_init.
+	 * @param Hookable ...$parts Components with their own hooks.
 	 */
-	public function __construct(
-		private Routes $routes,
-		private LoginForm $login,
-		private ProfileSection $profile,
-		private PersonalData $privacy
-	) {
+	public function __construct( private Routes $routes, Hookable ...$parts ) {
+		$this->parts = array_values( $parts );
 	}
 
 	/**
@@ -57,25 +60,17 @@ class Plugin {
 	 * @return self
 	 */
 	public static function create( string $plugin_file ): self {
-		$network    = self::network();
-		$challenges = new Challenges( $network );
-		$addresses  = new StakeAddresses();
-		$roles      = new RolePolicy();
-		$assets     = new Assets( $plugin_file, self::VERSION, $network );
-
-		$authenticator = new WalletAuthenticator(
-			new NativeVerifier( $network ),
-			new PayloadValidator( Challenges::domain(), $network ),
-			$challenges,
-			$addresses,
-			$roles
-		);
+		$network   = self::network();
+		$addresses = new StakeAddresses();
+		$roles     = new RolePolicy();
+		$assets    = new Assets( $plugin_file, self::VERSION, $network );
 
 		return new self(
-			new Routes( $challenges, $authenticator, new BrowserCookie(), $addresses ),
+			self::routes( $network, $addresses, $roles ),
 			new LoginForm( $assets ),
 			new ProfileSection( $assets, $addresses, $roles ),
-			new PersonalData( $addresses )
+			new PersonalData( $addresses ),
+			new SettingsPage()
 		);
 	}
 
@@ -86,9 +81,10 @@ class Plugin {
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this->routes, 'register' ) );
-		$this->login->register();
-		$this->profile->register();
-		$this->privacy->register();
+
+		foreach ( $this->parts as $part ) {
+			$part->register();
+		}
 	}
 
 	/**
@@ -100,5 +96,45 @@ class Plugin {
 		$network = Value::int( get_site_option( self::OPTION_NETWORK, Address::NETWORK_MAINNET ), Address::NETWORK_MAINNET );
 
 		return Address::NETWORK_TESTNET === $network ? Address::NETWORK_TESTNET : Address::NETWORK_MAINNET;
+	}
+
+	/**
+	 * REST layer: challenges, login and link.
+	 *
+	 * @param int            $network   Network the site accepts.
+	 * @param StakeAddresses $addresses Linked stake addresses.
+	 * @param RolePolicy     $roles     Roles excluded from wallet login.
+	 *
+	 * @return Routes
+	 */
+	private static function routes( int $network, StakeAddresses $addresses, RolePolicy $roles ): Routes {
+		$challenges = new Challenges( $network );
+
+		return new Routes(
+			$challenges,
+			self::authenticator( $network, $challenges, $addresses, $roles ),
+			new BrowserCookie(),
+			$addresses
+		);
+	}
+
+	/**
+	 * Login flow: signature, payload, challenge, user.
+	 *
+	 * @param int            $network    Network the site accepts.
+	 * @param Challenges     $challenges Challenge store.
+	 * @param StakeAddresses $addresses  Linked stake addresses.
+	 * @param RolePolicy     $roles      Roles excluded from wallet login.
+	 *
+	 * @return WalletAuthenticator
+	 */
+	private static function authenticator( int $network, Challenges $challenges, StakeAddresses $addresses, RolePolicy $roles ): WalletAuthenticator {
+		return new WalletAuthenticator(
+			new NativeVerifier( $network ),
+			new PayloadValidator( Challenges::domain(), $network ),
+			$challenges,
+			$addresses,
+			$roles
+		);
 	}
 }

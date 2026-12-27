@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Privacy;
 
+use lloc\CardanoWalletLogin\Hookable;
 use lloc\CardanoWalletLogin\User\StakeAddresses;
 use WP_User;
 
@@ -17,7 +18,7 @@ use WP_User;
  * ties the account to the wallet's holdings and history. Tools, Export and
  * Erase Personal Data list and remove it.
  */
-class PersonalData {
+class PersonalData implements Hookable {
 
 	public const ID = 'cardano-wallet-login';
 

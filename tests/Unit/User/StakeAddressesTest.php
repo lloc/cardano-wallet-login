@@ -36,10 +36,12 @@ final class StakeAddressesTest extends TestCase {
 	}
 
 	public function test_find_user_returns_null_for_none_or_several(): void {
-		Functions\when( 'get_users' )->justReturn( array(), array( 1, 2 ) );
 		$addresses = new StakeAddresses();
 
+		Functions\when( 'get_users' )->justReturn( array() );
 		$this->assertNull( $addresses->find_user( self::STAKE ) );
+
+		Functions\when( 'get_users' )->justReturn( array( 1, 2 ) );
 		$this->assertNull( $addresses->find_user( self::STAKE ) );
 	}
 
