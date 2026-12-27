@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "29e9ac1e7f7ac975d8f00e4a89cf0c4e",
+    "content-hash": "796010bf46684357c6da0c1c40bb19bb",
     "packages": [
         {
             "name": "lloc/cardano-signature-verifier",
@@ -2835,7 +2835,7 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
