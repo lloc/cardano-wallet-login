@@ -3,6 +3,7 @@
 	"core": null,
 	"phpVersion": "8.5",
 	"plugins": [ "." ],
+	"testsEnvironment": false,
 	"config": {
 		"WP_DEBUG": true,
 		"WP_DEBUG_LOG": true,

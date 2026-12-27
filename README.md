@@ -5,8 +5,9 @@ Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
 [`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
 no chain access, no third-party API, no password.
 
-Status: **in development**. Server side, login buttons and the profile screen
-work. A block, a shortcode and the privacy tools follow.
+Status: **in development**. Server side, login buttons, profile screen,
+settings, rate limit and privacy tools work. Translations, a block, a
+shortcode and a second factor follow.
 
 ## How it works
 
@@ -68,9 +69,11 @@ The linked stake addresses appear in *Tools → Export Personal Data*, and
 | `cardano_wallet_login_network` | `1` | `1` mainnet, `0` testnet (preprod, preview) |
 | `cardano_wallet_login_excluded_roles` | `[]` | Role slugs that may not log in or link a wallet, for example `["administrator"]`. With `administrator`, super admins are excluded too. |
 
-There is no settings screen yet. Use WP-CLI, for example
+Both are set under *Network Admin → Settings → Cardano Wallet Login* on a
+multisite, and under *Settings → Cardano Wallet Login* on a single site. On a
+multisite the role list comes from the main site. With WP-CLI:
 `wp site option update cardano_wallet_login_excluded_roles '["administrator"]' --format=json`
-on a multisite, or `wp option update ...` on a single site.
+(`wp option update ...` on a single site).
 
 ## Hooks
 

@@ -9,13 +9,14 @@ declare(strict_types=1);
 
 namespace lloc\CardanoWalletLogin\Ui;
 
+use lloc\CardanoWalletLogin\Hookable;
 use lloc\CardanoWalletLogin\Support\Value;
 
 /**
  * Adds a container to the login form. The script fills it with one button per
  * wallet it finds and leaves it hidden when there is none.
  */
-class LoginForm {
+class LoginForm implements Hookable {
 
 	/**
 	 * Constructor.
