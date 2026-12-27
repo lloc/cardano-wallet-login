@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace lloc\CardanoWalletLogin\Tests\Unit\Ui;
 
 use Brain\Monkey\Functions;
+use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\Tests\TestCase;
 use lloc\CardanoWalletLogin\Ui\Assets;
 use lloc\CardanoWalletLogin\Ui\ProfileSection;
@@ -125,5 +126,22 @@ final class ProfileSectionTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'data-action="link"', $html );
 		$this->assertStringContainsString( 'not available for your role', $html );
+	}
+
+	public function test_excluded_role_can_link_as_second_factor_while_two_factor_is_active(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'is_multisite' )->justReturn( false );
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		Functions\when( 'get_current_user_id' )->justReturn( 3 );
+
+		$store = Mockery::mock( StakeAddresses::class );
+		$store->allows( 'of_user' )->andReturn( array() );
+
+		ob_start();
+		( new ProfileSection( Mockery::mock( Assets::class ), $store, new RolePolicy( true ) ) )->render( self::user( 3, array( 'administrator' ) ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'data-action="link"', $html );
+		$this->assertStringContainsString( 'works as a second factor', $html );
 	}
 }

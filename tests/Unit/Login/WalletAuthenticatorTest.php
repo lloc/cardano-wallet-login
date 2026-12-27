@@ -17,6 +17,7 @@ use lloc\CardanoWalletLogin\Challenge\Challenges;
 use lloc\CardanoWalletLogin\Login\Failure;
 use lloc\CardanoWalletLogin\Login\LoginFailed;
 use lloc\CardanoWalletLogin\Login\PayloadValidator;
+use lloc\CardanoWalletLogin\Login\RolePolicy;
 use lloc\CardanoWalletLogin\Login\WalletAuthenticator;
 use lloc\CardanoWalletLogin\Tests\Support\WalletSigner;
 use lloc\CardanoWalletLogin\Tests\TestCase;
@@ -28,9 +29,10 @@ use WP_User;
  */
 final class WalletAuthenticatorTest extends TestCase {
 
-	private const LOGIN_URI = 'https://example.com/wp-json/cardano-wallet-login/v1/login';
-	private const LINK_URI  = 'https://example.com/wp-json/cardano-wallet-login/v1/link';
-	private const BROWSER   = 'browser-one';
+	private const LOGIN_URI      = 'https://example.com/wp-json/cardano-wallet-login/v1/login';
+	private const LINK_URI       = 'https://example.com/wp-json/cardano-wallet-login/v1/link';
+	private const TWO_FACTOR_URI = 'https://example.com/wp-login.php?action=validate_2fa';
+	private const BROWSER        = 'browser-one';
 
 	/**
 	 * Challenge store.
@@ -293,5 +295,83 @@ final class WalletAuthenticatorTest extends TestCase {
 			Failure::NOT_ALLOWED,
 			fn () => $this->authenticator->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER )
 		);
+	}
+
+	/**
+	 * A second-factor challenge for a user, signed by the test wallet.
+	 *
+	 * @param int $user_id User from the password step.
+	 *
+	 * @return array{signature: string, key: string}
+	 */
+	private function signed_second_factor( int $user_id ): array {
+		$challenge = $this->challenges->issue( '2fa', self::TWO_FACTOR_URI, WalletAuthenticator::second_factor_browser( $user_id ), $user_id );
+
+		return $this->wallet->sign( $this->wallet->reward_address(), $challenge->payload );
+	}
+
+	public function test_second_factor_accepts_a_linked_wallet(): void {
+		$signed = $this->signed_second_factor( 5 );
+		$stake  = $this->wallet->reward_address()->to_bech32();
+		$this->addresses->shouldReceive( 'of_user' )->with( 5 )->andReturn( array( $stake ) );
+
+		$this->assertSame( $stake, $this->authenticator->second_factor( self::user( 5 ), $signed['signature'], $signed['key'], self::TWO_FACTOR_URI ) );
+	}
+
+	public function test_second_factor_refuses_a_wallet_of_someone_else(): void {
+		$signed = $this->signed_second_factor( 5 );
+		$this->addresses->shouldReceive( 'of_user' )->with( 5 )->andReturn( array( 'stake_test1uqother' ) );
+
+		$this->assert_fails(
+			Failure::UNKNOWN_WALLET,
+			fn () => $this->authenticator->second_factor( self::user( 5 ), $signed['signature'], $signed['key'], self::TWO_FACTOR_URI )
+		);
+	}
+
+	public function test_second_factor_refuses_a_challenge_of_another_user(): void {
+		$signed = $this->signed_second_factor( 6 );
+		$this->addresses->shouldReceive( 'of_user' )->never();
+
+		$this->assert_fails(
+			Failure::CHALLENGE_INVALID,
+			fn () => $this->authenticator->second_factor( self::user( 5 ), $signed['signature'], $signed['key'], self::TWO_FACTOR_URI )
+		);
+	}
+
+	public function test_second_factor_refuses_a_login_challenge(): void {
+		$signed = $this->signed_challenge( 'login', self::TWO_FACTOR_URI );
+
+		$this->assert_fails(
+			Failure::PAYLOAD_INVALID,
+			fn () => $this->authenticator->second_factor( self::user( 5 ), $signed['signature'], $signed['key'], self::TWO_FACTOR_URI )
+		);
+	}
+
+	public function test_second_factor_ignores_excluded_roles(): void {
+		$user        = self::user( 5 );
+		$user->roles = array( 'administrator' );
+		$signed      = $this->signed_second_factor( 5 );
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		$this->addresses->shouldReceive( 'of_user' )->andReturn( array( $this->wallet->reward_address()->to_bech32() ) );
+
+		$this->assertNotSame( '', $this->authenticator->second_factor( $user, $signed['signature'], $signed['key'], self::TWO_FACTOR_URI ) );
+	}
+
+	public function test_link_allows_an_excluded_role_while_two_factor_is_active(): void {
+		$user        = self::user( 9 );
+		$user->roles = array( 'administrator' );
+		$auth        = new WalletAuthenticator(
+			new NativeVerifier( 0 ),
+			new PayloadValidator( 'example.com', 0 ),
+			$this->challenges,
+			$this->addresses,
+			new RolePolicy( true )
+		);
+		Functions\when( 'get_user_by' )->justReturn( $user );
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		$signed = $this->signed_challenge( 'link', self::LINK_URI, 9 );
+		$this->addresses->shouldReceive( 'link' )->once()->andReturn( true );
+
+		$this->assertNotSame( '', $auth->link( 9, $signed['signature'], $signed['key'], self::LINK_URI, self::BROWSER ) );
 	}
 }

@@ -94,7 +94,10 @@ class ProfileSection implements Hookable {
 		// Always printed: CSS hides it while the list has items, so it shows after the last removal.
 		echo '<p class="description cardano-wallet-login__empty">' . esc_html__( 'No wallet linked yet.', 'cardano-wallet-login' ) . '</p>';
 
-		if ( $own && $this->roles->allows( $user ) ) {
+		if ( $own && $this->roles->only_second_factor( $user ) ) {
+			echo '<p class="description">' . esc_html__( 'Your role cannot log in with a wallet alone. A linked wallet works as a second factor.', 'cardano-wallet-login' ) . '</p>';
+			echo '<div class="cardano-wallet-login" data-action="link"></div>';
+		} elseif ( $own && $this->roles->allows( $user ) ) {
 			echo '<div class="cardano-wallet-login" data-action="link"></div>';
 		} elseif ( $own ) {
 			echo '<p class="description">' . esc_html__( 'Wallet login is not available for your role on this site.', 'cardano-wallet-login' ) . '</p>';

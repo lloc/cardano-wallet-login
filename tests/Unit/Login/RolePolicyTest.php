@@ -111,4 +111,26 @@ final class RolePolicyTest extends TestCase {
 
 		$this->assertFalse( ( new RolePolicy() )->allows( self::user( array() ) ) );
 	}
+
+	public function test_excluded_role_can_link_only_as_second_factor(): void {
+		Functions\when( 'get_site_option' )->justReturn( array( 'administrator' ) );
+		$admin = self::user( array( 'administrator' ) );
+
+		$with    = new RolePolicy( true );
+		$without = new RolePolicy( false );
+
+		$this->assertFalse( $with->allows( $admin ) );
+		$this->assertTrue( $with->allows_linking( $admin ) );
+		$this->assertTrue( $with->only_second_factor( $admin ) );
+		$this->assertFalse( $without->allows_linking( $admin ) );
+		$this->assertFalse( $without->only_second_factor( $admin ) );
+	}
+
+	public function test_allowed_role_is_never_second_factor_only(): void {
+		$this->assertFalse( ( new RolePolicy( true ) )->only_second_factor( self::user( array( 'editor' ) ) ) );
+	}
+
+	public function test_detects_two_factor_by_its_main_class(): void {
+		$this->assertFalse( ( new RolePolicy() )->second_factor_available() );
+	}
 }

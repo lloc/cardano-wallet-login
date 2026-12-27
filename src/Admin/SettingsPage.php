@@ -210,7 +210,7 @@ class SettingsPage implements Hookable {
 				esc_html( translate_user_role( $name ) )
 			);
 		}
-		echo '<p class="description">' . esc_html__( 'Users with one of these roles keep logging in with their password and cannot link a wallet. Excluding Administrator also excludes super admins.', 'cardano-wallet-login' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Users with one of these roles keep logging in with their password. With the Two Factor plugin they can use a linked wallet as a second factor. Excluding Administrator also excludes super admins.', 'cardano-wallet-login' ) . '</p>';
 		echo '</fieldset></td></tr>';
 
 		echo '</table>';

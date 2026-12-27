@@ -14,12 +14,21 @@ use WP_User;
 
 /**
  * Sites with a second factor for some roles can keep those roles on the
- * password (spec F). Excluded roles cannot log in or link a wallet. Default:
- * none.
+ * password (spec F). Excluded roles cannot log in with a wallet alone.
+ * Linking stays possible while the Two Factor plugin is active, so the wallet
+ * can be their second factor. Default: none.
  */
 class RolePolicy {
 
 	public const OPTION = 'cardano_wallet_login_excluded_roles';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param bool|null $second_factor Whether the Two Factor plugin is active; null detects it.
+	 */
+	public function __construct( private ?bool $second_factor = null ) {
+	}
 
 	/**
 	 * Role slugs from the network option, without the filter.
@@ -82,6 +91,38 @@ class RolePolicy {
 		}
 
 		return $roles;
+	}
+
+	/**
+	 * Whether the user may link a wallet: if wallet login is allowed, or as a
+	 * second factor.
+	 *
+	 * @param WP_User $user The user.
+	 *
+	 * @return bool
+	 */
+	public function allows_linking( WP_User $user ): bool {
+		return $this->allows( $user ) || $this->second_factor_available();
+	}
+
+	/**
+	 * Whether the wallet can only be the user's second factor.
+	 *
+	 * @param WP_User $user The user.
+	 *
+	 * @return bool
+	 */
+	public function only_second_factor( WP_User $user ): bool {
+		return ! $this->allows( $user ) && $this->second_factor_available();
+	}
+
+	/**
+	 * Whether the Two Factor plugin is active.
+	 *
+	 * @return bool
+	 */
+	public function second_factor_available(): bool {
+		return $this->second_factor ?? class_exists( 'Two_Factor_Core' );
 	}
 
 	/**

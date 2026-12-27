@@ -162,6 +162,8 @@ class Challenges {
 			/* translators: %s: site host name */
 			'link'  => sprintf( __( 'Connect this wallet to your account on %s', 'cardano-wallet-login' ), $site ),
 			/* translators: %s: site host name */
+			'2fa'   => sprintf( __( 'Confirm your login to %s', 'cardano-wallet-login' ), $site ),
+			/* translators: %s: site host name */
 			default => sprintf( __( 'Log in to %s', 'cardano-wallet-login' ), $site ),
 		};
 	}

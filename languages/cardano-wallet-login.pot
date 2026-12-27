@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T14:00:53+00:00\n"
+"POT-Creation-Date: 2026-12-27T15:00:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cardano-wallet-login\n"
@@ -69,7 +69,7 @@ msgid "Roles without wallet login"
 msgstr ""
 
 #: src/Admin/SettingsPage.php:213
-msgid "Users with one of these roles keep logging in with their password and cannot link a wallet. Excluding Administrator also excludes super admins."
+msgid "Users with one of these roles keep logging in with their password. With the Two Factor plugin they can use a linked wallet as a second factor. Excluding Administrator also excludes super admins."
 msgstr ""
 
 #: src/Admin/SettingsPage.php:246
@@ -88,6 +88,12 @@ msgstr ""
 
 #. translators: %s: site host name
 #: src/Challenge/Challenges.php:164
+#, php-format
+msgid "Confirm your login to %s"
+msgstr ""
+
+#. translators: %s: site host name
+#: src/Challenge/Challenges.php:166
 #, php-format
 msgid "Log in to %s"
 msgstr ""
@@ -122,8 +128,17 @@ msgid "Too many attempts. Wait a minute and try again."
 msgstr ""
 
 #: src/Rest/Routes.php:293
-#: assets/js/wallet-login.js:160
+#: assets/js/wallet-login.js:199
 msgid "The wallet login failed."
+msgstr ""
+
+#: src/TwoFactor/Integration.php:114
+msgid "Sign with a Cardano wallet you linked to your account."
+msgstr ""
+
+#: src/TwoFactor/WalletProvider.php:58
+msgctxt "Provider label"
+msgid "Cardano wallet"
 msgstr ""
 
 #: src/Ui/LoginBlock.php:50
@@ -150,38 +165,48 @@ msgstr ""
 msgid "No wallet linked yet."
 msgstr ""
 
-#: src/Ui/ProfileSection.php:100
+#: src/Ui/ProfileSection.php:98
+msgid "Your role cannot log in with a wallet alone. A linked wallet works as a second factor."
+msgstr ""
+
+#: src/Ui/ProfileSection.php:103
 msgid "Wallet login is not available for your role on this site."
 msgstr ""
 
-#: assets/js/wallet-login.js:151
+#: assets/js/wallet-login.js:190
 msgid "Your wallet is connected to a different Cardano network than this site."
 msgstr ""
 
-#: assets/js/wallet-login.js:153
+#: assets/js/wallet-login.js:192
 msgid "Your wallet has no stake address. Delegate or register a stake key, then try again."
 msgstr ""
 
 #. translators: %s: wallet name, for example Lace.
-#: assets/js/wallet-login.js:226
+#: assets/js/wallet-login.js:250
 #, js-format
 msgid "Log in with %s"
 msgstr ""
 
 #. translators: %s: wallet name, for example Lace.
-#: assets/js/wallet-login.js:231
+#: assets/js/wallet-login.js:256
+#, js-format
+msgid "Confirm with %s"
+msgstr ""
+
+#. translators: %s: wallet name, for example Lace.
+#: assets/js/wallet-login.js:262
 #, js-format
 msgid "Connect %s"
 msgstr ""
 
-#: assets/js/wallet-login.js:277
+#: assets/js/wallet-login.js:343
 msgid "Waiting for your wallet…"
 msgstr ""
 
-#: assets/js/wallet-login.js:306
+#: assets/js/wallet-login.js:372
 msgid "No Cardano wallet found in this browser."
 msgstr ""
 
-#: assets/js/wallet-login.js:344
+#: assets/js/wallet-login.js:411
 msgid "Could not remove. Try again"
 msgstr ""

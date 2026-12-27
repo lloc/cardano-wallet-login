@@ -318,3 +318,71 @@ test( 'boot says so on the profile when no wallet appears', () => {
 
 	assert.deepEqual( container.children.map( ( child ) => child.textContent ), [ 'No Cardano wallet found in this browser.' ] );
 } );
+
+/**
+ * A container inside a Two Factor form, with the two hidden fields.
+ *
+ * @param {string} payloadHex Payload in data-payload-hex.
+ * @return {object} Container, fields and a submitted flag.
+ */
+function fakeSecondFactorForm( payloadHex ) {
+	const fields = {
+		'[name="cardano_wallet_login_signature"]': { value: '' },
+		'[name="cardano_wallet_login_key"]': { value: '' },
+	};
+	const form = {
+		submitted: 0,
+		querySelector: ( selector ) => fields[ selector ],
+		submit() {
+			this.submitted++;
+		},
+	};
+
+	return {
+		fields,
+		form,
+		container: { dataset: { payloadHex }, closest: ( selector ) => ( 'form' === selector ? form : null ) },
+	};
+}
+
+test( 'confirmSecondFactor signs the payload of the page and submits the form', async () => {
+	const { wallet, calls } = fakeWallet();
+	const { container, fields, form } = fakeSecondFactorForm( 'cafe' );
+
+	await login.confirmSecondFactor( wallet, 0, container );
+
+	assert.deepEqual( calls.at( -1 ), [ 'signData', 'e0aabb', 'cafe' ] );
+	assert.equal( fields[ '[name="cardano_wallet_login_signature"]' ].value, '84aa' );
+	assert.equal( fields[ '[name="cardano_wallet_login_key"]' ].value, 'a401' );
+	assert.equal( form.submitted, 1 );
+} );
+
+test( 'confirmSecondFactor does not submit on a different network', async () => {
+	const { wallet } = fakeWallet( { network: 1 } );
+	const { container, form } = fakeSecondFactorForm( 'cafe' );
+
+	await assert.rejects( login.confirmSecondFactor( wallet, 0, container ), ( error ) => 'wrong_network' === error.reason );
+	assert.equal( form.submitted, 0 );
+} );
+
+test( 'run uses the form for the second factor and no REST request', async () => {
+	const { wallet } = fakeWallet();
+	const { container, form } = fakeSecondFactorForm( 'cafe' );
+	const request = fakeRequest( {} );
+
+	await login.run(
+		{ wallet },
+		{ action: '2fa', config: { network: 0 }, request, location: {}, container }
+	);
+
+	assert.equal( request.calls.length, 0 );
+	assert.equal( form.submitted, 1 );
+} );
+
+test( 'buttonLabel names the action', () => {
+	const i18n = { __: ( text ) => text, sprintf: ( format, value ) => format.replace( '%s', value ) };
+
+	assert.equal( login.buttonLabel( 'login', 'Lace', i18n ), 'Log in with Lace' );
+	assert.equal( login.buttonLabel( 'link', 'Lace', i18n ), 'Connect Lace' );
+	assert.equal( login.buttonLabel( '2fa', 'Lace', i18n ), 'Confirm with Lace' );
+} );
