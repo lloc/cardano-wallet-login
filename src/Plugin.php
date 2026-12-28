@@ -39,7 +39,7 @@ class Plugin {
 
 	public const OPTION_NETWORK = 'cardano_wallet_login_network';
 
-	public const VERSION = '0.1.0';
+	public const VERSION = '0.2.0';
 
 	/**
 	 * Components with their own hooks.

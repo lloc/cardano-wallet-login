@@ -7,9 +7,8 @@ signature itself with
 and [`lloc/cardano-address`](https://github.com/lloc/cardano-address). No
 blockchain access, no third-party service.
 
-Status: v0.1.0. Login buttons, block, WooCommerce login form, profile,
-settings, wallet as a second factor (Two Factor plugin), rate limit, privacy
-tools, German and Italian.
+Status: v0.2.0. Login buttons, block, WooCommerce login form, profile,
+settings, wallet as a second factor (Two Factor plugin), rate limit, privacy tools, WP-CLI command, German and Italian.
 
 ## How it works
 
