@@ -79,13 +79,28 @@
 			seen.add( wallet );
 			wallets.push( {
 				id,
-				name: wallet.name,
+				name: displayName( wallet.name ),
 				icon: safeIcon( wallet.icon ),
 				wallet,
 			} );
 		}
 
 		return wallets.sort( ( a, b ) => a.name.localeCompare( b.name ) );
+	}
+
+	/**
+	 * Name for a button. Some wallets report it in lower case ("lace", "eternl");
+	 * those get a capital first letter, others stay as they are ("VESPR").
+	 *
+	 * @param {string} name Name from the wallet.
+	 * @return {string} The name to show.
+	 */
+	function displayName( name ) {
+		const trimmed = name.trim();
+
+		return trimmed === trimmed.toLowerCase()
+			? trimmed.charAt( 0 ).toUpperCase() + trimmed.slice( 1 )
+			: trimmed;
 	}
 
 	/**
@@ -351,7 +366,13 @@
 		const status = document.createElement( 'p' );
 		const buttons = [];
 		const shown = new Set();
+		const loginForm = 'login' === action ? container.closest( '#loginform' ) : null;
 		let busy = false;
+
+		// login_form runs before the submit button: put the wallets below it.
+		if ( loginForm ) {
+			loginForm.appendChild( container );
+		}
 
 		list.className = 'cardano-wallet-login__wallets';
 		status.className = 'cardano-wallet-login__status';
@@ -490,6 +511,7 @@
 		boot,
 		buttonLabel,
 		confirmSecondFactor,
+		displayName,
 		findWallets,
 		isCancelled,
 		messageFor,
