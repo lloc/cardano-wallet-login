@@ -26,8 +26,8 @@
 	padding-top: 8px;
 }
 
-/* wp-login.php sets its own margins on form paragraphs. */
-.login .cardano-wallet-login .cardano-wallet-login__separator {
+/* login.css sets "#login form p { margin-bottom: 0 }": an ID beats any class. */
+#login form .cardano-wallet-login__separator {
 	margin: 16px 0 20px;
 }
 
