@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3197ecaa4d6f441505e6166ffaba6c87",
+    "content-hash": "3e6005d383e11bb68e8a20107ca2e5db",
     "packages": [
         {
             "name": "lloc/cardano-address",
-            "version": "v0.1.0",
+            "version": "v0.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lloc/cardano-address.git",
-                "reference": "02c03563553747d5cd06f4dc401e41431b3a8de3"
+                "reference": "8611514f34024af443fe70c508aae1d10ff2c2b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lloc/cardano-address/zipball/02c03563553747d5cd06f4dc401e41431b3a8de3",
-                "reference": "02c03563553747d5cd06f4dc401e41431b3a8de3",
+                "url": "https://api.github.com/repos/lloc/cardano-address/zipball/8611514f34024af443fe70c508aae1d10ff2c2b1",
+                "reference": "8611514f34024af443fe70c508aae1d10ff2c2b1",
                 "shasum": ""
             },
             "require": {
@@ -38,30 +38,7 @@
                     "lloc\\CardanoAddress\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "lloc\\CardanoAddress\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "phpcs": [
-                    "@php ./vendor/bin/phpcs"
-                ],
-                "phpcs:fix": [
-                    "@php ./vendor/bin/phpcbf"
-                ],
-                "phpstan": [
-                    "@php ./vendor/bin/phpstan analyse --memory-limit=1G"
-                ],
-                "phpunit": [
-                    "@php -d xdebug.mode=coverage ./vendor/bin/phpunit --coverage-text"
-                ],
-                "qa": [
-                    "@phpcs",
-                    "@phpstan",
-                    "@phpunit"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-2.0-or-later"
             ],
@@ -81,23 +58,24 @@
                 "cip-19"
             ],
             "support": {
-                "source": "https://github.com/lloc/cardano-address/tree/v0.1.0",
-                "issues": "https://github.com/lloc/cardano-address/issues"
+                "issues": "https://github.com/lloc/cardano-address/issues",
+                "source": "https://github.com/lloc/cardano-address/tree/v0.1.1"
             },
-            "time": "2026-12-27T16:52:34+00:00"
+            "time": "2026-12-27T18:22:40+00:00",
+            "published-time": "2026-12-27T18:26:58+00:00"
         },
         {
             "name": "lloc/cardano-signature-verifier",
-            "version": "v0.3.0",
+            "version": "v0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lloc/cardano-signature-verifier.git",
-                "reference": "8d988c699a159547eeeac2c134613b1966e8bce4"
+                "reference": "241e6269f630b751f4843c24820553c84db28fce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lloc/cardano-signature-verifier/zipball/8d988c699a159547eeeac2c134613b1966e8bce4",
-                "reference": "8d988c699a159547eeeac2c134613b1966e8bce4",
+                "url": "https://api.github.com/repos/lloc/cardano-signature-verifier/zipball/241e6269f630b751f4843c24820553c84db28fce",
+                "reference": "241e6269f630b751f4843c24820553c84db28fce",
                 "shasum": ""
             },
             "require": {
@@ -127,33 +105,7 @@
                     "lloc\\CardanoSignatureVerifier\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "lloc\\CardanoSignatureVerifier\\Tests\\": [
-                        "tests/phpunit/",
-                        "tests/phpunit/src"
-                    ]
-                }
-            },
-            "scripts": {
-                "phpcs": [
-                    "@php ./vendor/bin/phpcs"
-                ],
-                "phpcs:fix": [
-                    "@php ./vendor/bin/phpcbf"
-                ],
-                "phpstan": [
-                    "@php ./vendor/bin/phpstan analyse --memory-limit=1G"
-                ],
-                "phpunit": [
-                    "@php -d xdebug.mode=coverage ./vendor/bin/phpunit --coverage-text"
-                ],
-                "qa": [
-                    "@phpcs",
-                    "@phpstan",
-                    "@phpunit"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-2.0-or-later"
             ],
@@ -167,17 +119,18 @@
             ],
             "description": "Verify Cardano CIP-8 and CIP-30 signatures in pure PHP.",
             "keywords": [
+                "COSE",
                 "cardano",
                 "cip-30",
                 "cip-8",
-                "cose",
                 "signature"
             ],
             "support": {
-                "source": "https://github.com/lloc/cardano-signature-verifier/tree/v0.3.0",
-                "issues": "https://github.com/lloc/cardano-signature-verifier/issues"
+                "issues": "https://github.com/lloc/cardano-signature-verifier/issues",
+                "source": "https://github.com/lloc/cardano-signature-verifier/tree/v0.4.0"
             },
-            "time": "2026-12-27T17:17:59+00:00"
+            "time": "2026-12-27T18:17:45+00:00",
+            "published-time": "2026-12-27T18:19:58+00:00"
         }
     ],
     "packages-dev": [
