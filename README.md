@@ -1,14 +1,15 @@
 # Cardano Wallet Login
 
-Log in to WordPress with a Cardano wallet. The wallet signs a short challenge
-(CIP-30 `signData`), and your server verifies the signature itself with
-[`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier):
-and [`lloc/cardano-address`](https://github.com/lloc/cardano-address): no chain
-access, no third-party API, no password.
+Log in to WordPress with a Cardano wallet instead of a password. The wallet
+signs a short challenge (CIP-30 `signData`), and your server checks the
+signature itself with
+[`lloc/cardano-signature-verifier`](https://github.com/lloc/cardano-signature-verifier)
+and [`lloc/cardano-address`](https://github.com/lloc/cardano-address). No
+blockchain access, no third-party service.
 
-Status: **in development**. Login buttons, block, WooCommerce login form,
-profile screen, settings, rate limit, privacy tools and translations work. A
-second factor follows.
+Status: v0.1.0. Login buttons, block, WooCommerce login form, profile,
+settings, wallet as a second factor (Two Factor plugin), rate limit, privacy
+tools, German and Italian.
 
 ## How it works
 
