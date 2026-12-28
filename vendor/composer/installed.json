@@ -1,0 +1,138 @@
+{
+    "packages": [
+        {
+            "name": "lloc/cardano-address",
+            "version": "v0.1.1",
+            "version_normalized": "0.1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lloc/cardano-address.git",
+                "reference": "8611514f34024af443fe70c508aae1d10ff2c2b1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lloc/cardano-address/zipball/8611514f34024af443fe70c508aae1d10ff2c2b1",
+                "reference": "8611514f34024af443fe70c508aae1d10ff2c2b1",
+                "shasum": ""
+            },
+            "require": {
+                "ext-sodium": "*",
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpunit/phpunit": "^12.5",
+                "squizlabs/php_codesniffer": "^3.13",
+                "wp-coding-standards/wpcs": "^3.4"
+            },
+            "time": "2026-12-27T18:22:40+00:00",
+            "published-time": "2026-12-27T18:26:58+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "lloc\\CardanoAddress\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Dennis Ploetner",
+                    "email": "re@lloc.de",
+                    "homepage": "https://ploetner.io/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Cardano addresses (CIP-19, Bech32) in pure PHP.",
+            "keywords": [
+                "address",
+                "bech32",
+                "cardano",
+                "cip-19"
+            ],
+            "support": {
+                "issues": "https://github.com/lloc/cardano-address/issues",
+                "source": "https://github.com/lloc/cardano-address/tree/v0.1.1"
+            },
+            "install-path": "../lloc/cardano-address"
+        },
+        {
+            "name": "lloc/cardano-signature-verifier",
+            "version": "v0.4.0",
+            "version_normalized": "0.4.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lloc/cardano-signature-verifier.git",
+                "reference": "241e6269f630b751f4843c24820553c84db28fce"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lloc/cardano-signature-verifier/zipball/241e6269f630b751f4843c24820553c84db28fce",
+                "reference": "241e6269f630b751f4843c24820553c84db28fce",
+                "shasum": ""
+            },
+            "require": {
+                "ext-ctype": "*",
+                "ext-sodium": "*",
+                "lloc/cardano-address": "^0.1",
+                "php": ">=8.3"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+                "nyholm/psr7": "^1.8",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpunit/phpunit": "^12.5",
+                "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.1",
+                "squizlabs/php_codesniffer": "^3.13",
+                "wp-coding-standards/wpcs": "^3.4"
+            },
+            "suggest": {
+                "psr/http-client": "For RemoteHttpVerifier, together with a PSR-18 client such as guzzlehttp/guzzle or symfony/http-client.",
+                "psr/http-factory": "For RemoteHttpVerifier: PSR-17 request and stream factories."
+            },
+            "time": "2026-12-27T18:17:45+00:00",
+            "published-time": "2026-12-27T18:19:58+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "lloc\\CardanoSignatureVerifier\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Dennis Ploetner",
+                    "email": "re@lloc.de",
+                    "homepage": "https://ploetner.io/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Verify Cardano CIP-8 and CIP-30 signatures in pure PHP.",
+            "keywords": [
+                "COSE",
+                "cardano",
+                "cip-30",
+                "cip-8",
+                "signature"
+            ],
+            "support": {
+                "issues": "https://github.com/lloc/cardano-signature-verifier/issues",
+                "source": "https://github.com/lloc/cardano-signature-verifier/tree/v0.4.0"
+            },
+            "install-path": "../lloc/cardano-signature-verifier"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

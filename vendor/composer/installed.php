@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => 'lloc/cardano-wallet-login',
+        'pretty_version' => 'dev-dev',
+        'version' => 'dev-dev',
+        'reference' => '5a230524a8ff7b864b328a683360d951d75d6b32',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'lloc/cardano-address' => array(
+            'pretty_version' => 'v0.1.1',
+            'version' => '0.1.1.0',
+            'reference' => '8611514f34024af443fe70c508aae1d10ff2c2b1',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../lloc/cardano-address',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'lloc/cardano-signature-verifier' => array(
+            'pretty_version' => 'v0.4.0',
+            'version' => '0.4.0.0',
+            'reference' => '241e6269f630b751f4843c24820553c84db28fce',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../lloc/cardano-signature-verifier',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'lloc/cardano-wallet-login' => array(
+            'pretty_version' => 'dev-dev',
+            'version' => 'dev-dev',
+            'reference' => '5a230524a8ff7b864b328a683360d951d75d6b32',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);

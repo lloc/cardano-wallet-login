@@ -1,0 +1,57 @@
+{
+    "name": "lloc/cardano-address",
+    "description": "Cardano addresses (CIP-19, Bech32) in pure PHP.",
+    "license": "GPL-2.0-or-later",
+    "type": "library",
+    "keywords": ["cardano", "cip-19", "bech32", "address"],
+    "authors": [
+        {
+            "name": "Dennis Ploetner",
+            "email": "re@lloc.de",
+            "homepage": "https://ploetner.io/",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpunit/phpunit": "^12.5",
+        "squizlabs/php_codesniffer": "^3.13",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "lloc\\CardanoAddress\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "lloc\\CardanoAddress\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "phpcs": "@php ./vendor/bin/phpcs",
+        "phpcs:fix": "@php ./vendor/bin/phpcbf",
+        "phpstan": "@php ./vendor/bin/phpstan analyse --memory-limit=1G",
+        "phpunit": "@php -d xdebug.mode=coverage ./vendor/bin/phpunit --coverage-text",
+        "qa": [
+            "@phpcs",
+            "@phpstan",
+            "@phpunit"
+        ]
+    }
+}
