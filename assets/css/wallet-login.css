@@ -1,9 +1,18 @@
 /* Cardano Wallet Login */
 
 .cardano-wallet-login__separator {
-	margin: 16px 0 8px;
-	text-align: center;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 16px 0 12px;
 	color: #646970;
+}
+
+.cardano-wallet-login__separator::before,
+.cardano-wallet-login__separator::after {
+	content: "";
+	flex: 1;
+	border-top: 1px solid #dcdcde;
 }
 
 .cardano-wallet-login__wallets {
@@ -14,7 +23,7 @@
 
 .login .cardano-wallet-login {
 	clear: both;
-	margin-bottom: 16px;
+	padding-top: 8px;
 }
 
 .cardano-wallet-login__wallets .cardano-wallet-login__button {
@@ -22,6 +31,31 @@
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
+}
+
+/* wp-login.php: neutral buttons, so that "Log In" stays the main action. */
+.login .cardano-wallet-login__wallets .cardano-wallet-login__button {
+	width: 100%;
+	min-height: 40px;
+	border-color: #c3c4c7;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-size: 14px;
+}
+
+.login .cardano-wallet-login__wallets .cardano-wallet-login__button:hover,
+.login .cardano-wallet-login__wallets .cardano-wallet-login__button:focus {
+	border-color: #8c8f94;
+	background: #f0f0f1;
+	color: #1d2327;
+}
+
+.login .cardano-wallet-login__wallets .cardano-wallet-login__button:focus {
+	box-shadow: 0 0 0 1px #fff, 0 0 0 3px #2271b1;
+}
+
+.login .cardano-wallet-login__status {
+	margin: 12px 0 0;
 }
 
 .profile-php .cardano-wallet-login__wallets,

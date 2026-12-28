@@ -69,6 +69,12 @@ function fakeRequest( answers ) {
 	return request;
 }
 
+test( 'findWallets shows lower case names with a capital letter', () => {
+	const wallets = login.findWallets( { lace: fakeWallet( { name: 'lace' } ).wallet } );
+
+	assert.equal( wallets[ 0 ].name, 'Lace' );
+} );
+
 test( 'findWallets keeps CIP-30 wallets once each, sorted by name', () => {
 	const lace = fakeWallet( { name: 'Lace' } ).wallet;
 	const eternl = fakeWallet( { name: 'Eternl' } ).wallet;
@@ -223,29 +229,52 @@ test( 'publicClient sends no nonce and rejects with the REST error', async () =>
 /**
  * A page double with one container.
  *
- * @param {string} action "login" or "link".
- * @return {object} { root, container, timers, fetched, apiFetched }.
+ * @param {string}  action    "login" or "link".
+ * @param {boolean} inLoginForm Whether the container sits in wp-login.php's #loginform.
+ * @return {object} { root, container, form, timers, fetched, apiFetched }.
  */
-function fakePage( action ) {
+function fakePage( action, inLoginForm = false ) {
 	const element = ( tag ) => ( {
 		tag,
 		children: [],
 		dataset: {},
 		listeners: {},
+		parent: null,
 		setAttribute() {},
 		appendChild( child ) {
+			if ( child.parent ) {
+				child.parent.children = child.parent.children.filter( ( item ) => item !== child );
+			}
+
+			child.parent = this;
 			this.children.push( child );
+		},
+		closest( selector ) {
+			for ( let node = this; node; node = node.parent ) {
+				if ( '#loginform' === selector && 'loginform' === node.id ) {
+					return node;
+				}
+			}
+
+			return null;
 		},
 		addEventListener( type, listener ) {
 			this.listeners[ type ] = listener;
 		},
 	} );
 	const container = element( 'div' );
+	const form = element( 'form' );
 	const timers = [];
 	const fetched = [];
 	const apiFetched = [];
 
 	container.dataset.action = action;
+	form.id = 'loginform';
+
+	if ( inLoginForm ) {
+		form.appendChild( container );
+		form.appendChild( element( 'p' ) ); // The submit button.
+	}
 
 	const root = {
 		cardanoWalletLoginConfig: { namespace: 'cwl/v1', restUrl: 'https://example.com/wp-json/cwl/v1', network: 0 },
@@ -271,8 +300,24 @@ function fakePage( action ) {
 		},
 	};
 
-	return { root, container, timers, fetched, apiFetched };
+	return { root, container, form, timers, fetched, apiFetched };
 }
+
+test( 'on wp-login.php the wallets move below the submit button', () => {
+	const { root, container, form } = fakePage( 'login', true );
+
+	root.cardano.lace = fakeWallet().wallet;
+	login.boot( root );
+
+	assert.equal( form.children.at( -1 ), container );
+} );
+
+test( 'displayName capitalises names in lower case only', () => {
+	assert.equal( login.displayName( 'lace' ), 'Lace' );
+	assert.equal( login.displayName( ' eternl ' ), 'Eternl' );
+	assert.equal( login.displayName( 'VESPR' ), 'VESPR' );
+	assert.equal( login.displayName( 'NuFi' ), 'NuFi' );
+} );
 
 test( 'boot adds a button for a wallet that is injected late', () => {
 	const { root, container, timers } = fakePage( 'login' );
