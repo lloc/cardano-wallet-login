@@ -26,6 +26,11 @@
 	padding-top: 8px;
 }
 
+/* wp-login.php sets its own margins on form paragraphs. */
+.login .cardano-wallet-login .cardano-wallet-login__separator {
+	margin: 16px 0 20px;
+}
+
 .cardano-wallet-login__wallets .cardano-wallet-login__button {
 	display: inline-flex;
 	align-items: center;
